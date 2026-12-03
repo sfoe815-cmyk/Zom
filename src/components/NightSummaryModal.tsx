@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { NightStats, Language } from '../types/game';
-import { Skull, Crosshair, Shield, Sun, Clock } from 'lucide-react';
+import { Skull, Crosshair, Shield, Sun, Clock, Trophy, ShieldAlert } from 'lucide-react';
 
 interface NightSummaryModalProps {
   stats: NightStats;
@@ -18,11 +18,12 @@ export const NightSummaryModal: React.FC<NightSummaryModalProps> = ({
   onContinue,
   language
 }) => {
-  const [secondsLeft, setSecondsLeft] = useState<number>(3);
+  const hasBossNotice = Boolean((stats.bossTokenEarned && stats.bossTokenEarned > 0) || stats.bossSpared);
+  const [secondsLeft, setSecondsLeft] = useState<number>(hasBossNotice ? 5 : 3);
   const onContinueRef = React.useRef(onContinue);
   onContinueRef.current = onContinue;
 
-  // Automatically transition to Daytime Hub after exactly 3 seconds!
+  // Automatically transition to Daytime Hub after countdown!
   useEffect(() => {
     if (secondsLeft <= 0) {
       onContinueRef.current();
@@ -46,7 +47,7 @@ export const NightSummaryModal: React.FC<NightSummaryModalProps> = ({
         <div className="absolute top-0 left-0 right-0 h-1.5 bg-slate-800">
           <div 
             className="h-full bg-gradient-to-r from-amber-500 to-emerald-400 transition-all duration-1000 ease-linear"
-            style={{ width: `${(secondsLeft / 3) * 100}%` }}
+            style={{ width: `${(secondsLeft / (hasBossNotice ? 5 : 3)) * 100}%` }}
           />
         </div>
 
@@ -133,6 +134,48 @@ export const NightSummaryModal: React.FC<NightSummaryModalProps> = ({
               -{stats.barricadeDamageTaken} HP
             </span>
           </div>
+
+          {/* Boss Token Earned / System Unlocked Banner */}
+          {stats.bossTokenEarned && stats.bossTokenEarned > 0 ? (
+            <div className="bg-gradient-to-r from-amber-950/90 via-yellow-900/50 to-amber-950/90 border-2 border-amber-400/80 p-3.5 rounded-xl flex items-center justify-between shadow-lg">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-lg bg-amber-500/20 border border-amber-400 flex items-center justify-center text-amber-300 shrink-0">
+                  <Trophy className="w-5 h-5" />
+                </div>
+                <div>
+                  <span className="text-xs font-extrabold text-amber-300 block">
+                    {stats.bossSystemJustUnlocked
+                      ? (language === 'ar' ? '🔓 تم فتح نظام ترقيات الزعماء!' : '🔓 BOSS UPGRADES UNLOCKED!')
+                      : (language === 'ar' ? '⚔️ مكافأة قتل الزعيم!' : '⚔️ BOSS SLAYER REWARD!')}
+                  </span>
+                  <span className="text-[11px] text-amber-100/80">
+                    {language === 'ar'
+                      ? 'استخدم التوكن في ورشة النهار لتطوير شخصياتك وأسلوب اللعب.'
+                      : 'Spend your token in Daytime Hub to upgrade skills & gameplay.'}
+                  </span>
+                </div>
+              </div>
+              <span className="text-xl font-black font-mono text-amber-300 shrink-0 px-2">
+                +{stats.bossTokenEarned} 🪙
+              </span>
+            </div>
+          ) : stats.bossSpared ? (
+            <div className="bg-slate-950/90 border border-emerald-500/50 p-3.5 rounded-xl flex items-center gap-3">
+              <div className="w-10 h-10 rounded-lg bg-emerald-950 border border-emerald-500/50 flex items-center justify-center text-emerald-400 shrink-0">
+                <ShieldAlert className="w-5 h-5" />
+              </div>
+              <div>
+                <span className="text-xs font-bold text-emerald-300 block">
+                  {language === 'ar' ? '🤝 تركت الزعيم حياً — بدون توكن (0)' : '🤝 BOSS SPARED — 0 TOKENS'}
+                </span>
+                <span className="text-[11px] text-slate-300">
+                  {language === 'ar'
+                    ? 'لم تحصل على توكن لأنك عفوت عن زعيم الكلاب، لكنه انضم لحماية الركن العلوي!'
+                    : 'No token awarded because Blind Dog was spared, though it now guards the corner.'}
+                </span>
+              </div>
+            </div>
+          ) : null}
         </div>
 
         {/* Transition notice */}

@@ -1,3 +1,5 @@
+import { ZOMBIE_SUIT_BASE64, ZOMBIE_TRACKSUIT_BASE64, ZOMBIE_HOODIE_BASE64 } from './zombieSpritesBase64';
+
 // Generates a 100% complete, fully self-contained standalone single-file index.html
 // containing complete HTML, CSS, JavaScript, Canvas 2D engine, and Web Audio synthesizer.
 export function generateStandaloneHtml(): string {
@@ -252,6 +254,17 @@ export function generateStandaloneHtml(): string {
   </div>
 
   <script>
+    // Preloaded Real Pixel-Art Zombie Sprites from reference image
+    const spriteSuitImg = new Image(); spriteSuitImg.src = "${ZOMBIE_SUIT_BASE64}";
+    const spriteTrackImg = new Image(); spriteTrackImg.src = "${ZOMBIE_TRACKSUIT_BASE64}";
+    const spriteHoodieImg = new Image(); spriteHoodieImg.src = "${ZOMBIE_HOODIE_BASE64}";
+    const normalZombieSprites = [spriteSuitImg, spriteTrackImg, spriteHoodieImg];
+    const zombieSpriteMetas = [
+      { w: 220, h: 403, waistY: 208, splitX: 115, neckY: 100 }, // Suit Zombie
+      { w: 184, h: 379, waistY: 192, splitX: 95, neckY: 92 },   // Tracksuit Zombie
+      { w: 179, h: 376, waistY: 196, splitX: 90, neckY: 94 }    // Hoodie Zombie
+    ];
+
     // Audio Synthesizer (Realistic Web Audio API)
     const AudioCtx = window.AudioContext || window.webkitAudioContext;
     let actx = null;
@@ -271,21 +284,17 @@ export function generateStandaloneHtml(): string {
         o.frequency.exponentialRampToValueAtTime(30, t + 0.22);
         g.gain.setValueAtTime(0.5, t); g.gain.exponentialRampToValueAtTime(0.01, t + 0.25);
         o.start(); o.stop(t + 0.25);
-      } else if (type === 'plasma') {
-        o.type = 'sine'; o.frequency.setValueAtTime(520, t);
-        o.frequency.linearRampToValueAtTime(940, t + 0.08);
-        g.gain.setValueAtTime(0.25, t); g.gain.linearRampToValueAtTime(0.01, t + 0.08);
-        o.start(); o.stop(t + 0.08);
+
       } else if (type === 'acid') {
         o.type = 'sawtooth'; o.frequency.setValueAtTime(800, t);
         o.frequency.linearRampToValueAtTime(200, t + 0.15);
         g.gain.setValueAtTime(0.35, t); g.gain.linearRampToValueAtTime(0.01, t + 0.15);
         o.start(); o.stop(t + 0.15);
       } else if (type === 'headshot') {
-        o.type = 'square'; o.frequency.setValueAtTime(380, t);
-        o.frequency.exponentialRampToValueAtTime(80, t + 0.12);
-        g.gain.setValueAtTime(0.4, t); g.gain.exponentialRampToValueAtTime(0.01, t + 0.12);
-        o.start(); o.stop(t + 0.12);
+        o.type = 'sawtooth'; o.frequency.setValueAtTime(420, t);
+        o.frequency.exponentialRampToValueAtTime(36, t + 0.18);
+        g.gain.setValueAtTime(0.7, t); g.gain.exponentialRampToValueAtTime(0.01, t + 0.18);
+        o.start(); o.stop(t + 0.19);
       } else if (type === 'click') {
         o.type = 'triangle'; o.frequency.setValueAtTime(600, t);
         g.gain.setValueAtTime(0.15, t); g.gain.exponentialRampToValueAtTime(0.01, t + 0.04);
@@ -302,15 +311,24 @@ export function generateStandaloneHtml(): string {
     const cv = document.getElementById('cv');
     const ctx = cv.getContext('2d');
     let day = 1;
+    const GAME_LANES = [200, 320, 440];
+    function snapToGameLane(y) {
+      if (y <= 260) return GAME_LANES[0];
+      if (y <= 380) return GAME_LANES[1];
+      return GAME_LANES[2];
+    }
+    function getLaneIndex(y) {
+      if (y <= 260) return 0;
+      if (y <= 380) return 1;
+      return 2;
+    }
     let barricadeHp = 400, maxBarricadeHp = 400;
-    let playerY = 270, targetPlayerY = 270;
+    let playerY = 320, targetPlayerY = 320, playerLane = 1;
     let mouseX = 500, mouseY = 270, isMouseDown = false;
     let activeWeapon = 'nail_gun';
-    let secondaryWeapon = 'mp40';
-    let currentClip = 20, maxClip = 20, totalShells = 45, totalNails = 120, totalSmg = 60;
-    let plasmaBattery = 20.0; // 20.0s duration
-    let plasmaTargetId = null, plasmaFocusTime = 0, plasmaDamage = 2; // Ramps 2 to 6
-    let plasmaBeamEnd = { x: 960, y: 270 };
+    let secondaryWeapon = 'knife';
+    let currentClip = 20, maxClip = 20, totalShells = 0, totalNails = 120, totalSmg = 0;
+
     let bullets = [], particles = [], zombies = [], acidSpits = [], landmines = [], fireZones = [];
     let zombiesKilled = 0, headshots = 0, barricadeDamageTaken = 0;
     let totalNightZombies = 45, zombiesSpawned = 0;
@@ -322,8 +340,8 @@ export function generateStandaloneHtml(): string {
     // Daytime Hub Hours (12 Hours Single-Use Rule)
     let availableHours = 12;
     let hasUsedDayHours = false;
-    let scavHours = 5, weapHours = 5, survHours = 0, repHours = 2;
-    let unlockedShotgun = true, unlockedUzi = false;
+    let scavHours = 0, weapHours = 0, survHours = 0, repHours = 0;
+    let unlockedShotgun = false, unlockedMp40 = false;
     let recruitedBaraq = false, recruitedShahd = false;
 
     // Controls
@@ -331,7 +349,10 @@ export function generateStandaloneHtml(): string {
       const r = cv.getBoundingClientRect();
       mouseX = (e.clientX - r.left) * (cv.width / r.width);
       mouseY = (e.clientY - r.top) * (cv.height / r.height);
-      if (mouseX < 230) targetPlayerY = Math.max(130, Math.min(480, mouseY));
+      if (mouseX < 230) {
+        targetPlayerY = snapToGameLane(mouseY);
+        playerLane = getLaneIndex(targetPlayerY);
+      }
     });
     window.addEventListener('mousedown', e => {
       if (e.button === 0 && isCombat && !isEnded) {
@@ -341,12 +362,20 @@ export function generateStandaloneHtml(): string {
     });
     window.addEventListener('mouseup', () => {
       isMouseDown = false;
-      plasmaTargetId = null; plasmaDamage = 2;
+
     });
     window.addEventListener('keydown', e => {
       if (!isCombat) return;
-      if (e.code === 'KeyW' || e.code === 'ArrowUp') targetPlayerY = Math.max(130, targetPlayerY - 45);
-      if (e.code === 'KeyS' || e.code === 'ArrowDown') targetPlayerY = Math.min(480, targetPlayerY + 45);
+      if (e.code === 'KeyW' || e.code === 'ArrowUp') {
+        const curLane = getLaneIndex(targetPlayerY);
+        playerLane = Math.max(0, curLane - 1);
+        targetPlayerY = GAME_LANES[playerLane];
+      }
+      if (e.code === 'KeyS' || e.code === 'ArrowDown') {
+        const curLane = getLaneIndex(targetPlayerY);
+        playerLane = Math.min(2, curLane + 1);
+        targetPlayerY = GAME_LANES[playerLane];
+      }
       if (e.code === 'KeyR') reload();
       if (e.code === 'KeyQ') switchWeapon();
       if (e.code === 'KeyE') triggerAbility();
@@ -366,9 +395,13 @@ export function generateStandaloneHtml(): string {
       if (activeWeapon === 'shotgun') { maxClip = 7; currentClip = 7; }
       else if (activeWeapon === 'mp40') { maxClip = 30; currentClip = 30; }
       else if (activeWeapon === 'pkc') { maxClip = 80; currentClip = 80; }
+      else if (activeWeapon === 'awm') { maxClip = 5; currentClip = 5; }
+      else if (activeWeapon === 'magnum') { maxClip = 6; currentClip = 6; }
+      else if (activeWeapon === 'flamethrower') { maxClip = 100; currentClip = 100; }
       else if (activeWeapon === 'nail_gun') { maxClip = 20; currentClip = 20; }
+      else if (activeWeapon === 'knife') { maxClip = 1; currentClip = 1; }
       else { maxClip = 120; currentClip = 120; }
-      plasmaTargetId = null; plasmaDamage = 2; updateUI();
+      updateUI();
     }
 
     function reload() {
@@ -410,51 +443,12 @@ export function generateStandaloneHtml(): string {
 
     function shoot() {
       if (isEnded || !isCombat) return;
-      const startX = 180, startY = playerY;
-      const angle = Math.atan2(mouseY - startY, mouseX - startX);
+      const shoulderX = 182, shoulderY = playerY - 8;
+      const angle = Math.atan2(mouseY - shoulderY, mouseX - shoulderX);
+      const bLen = activeWeapon === 'mp40' ? 50 : activeWeapon === 'shotgun' ? 44 : activeWeapon === 'nail_gun' ? 41 : 38;
+      const startX = shoulderX + Math.cos(angle) * bLen, startY = shoulderY + Math.sin(angle) * bLen;
 
-      if (activeWeapon === 'plasma_rifle') {
-        if (plasmaBattery <= 0) { playSfx('click'); return; }
-        playSfx('plasma');
-        const maxEndX = startX + Math.cos(angle) * 850;
-        const maxEndY = startY + Math.sin(angle) * 850;
-
-        // 1. Vaporize flying acid spit projectiles
-        for (let i = acidSpits.length - 1; i >= 0; i--) {
-          const a = acidSpits[i];
-          const dist = Math.hypot(a.x - (startX + Math.cos(angle) * 320), a.y - (startY + Math.sin(angle) * 320));
-          if (dist < 45) { playSfx('acid'); acidSpits.splice(i, 1); }
-        }
-
-        // 2. Hit single closest zombie without piercing!
-        let closest = null, minDist = 9999;
-        for (let z of zombies) {
-          if (z.isDead) continue;
-          const dist = Math.hypot(z.x - startX, z.y - startY);
-          const lineDist = Math.abs((z.y - startY) - Math.tan(angle) * (z.x - startX));
-          if (lineDist < 32 && z.x > startX && dist < minDist) {
-            minDist = dist; closest = z;
-          }
-        }
-
-        if (closest) {
-          plasmaBeamEnd = { x: closest.x, y: closest.y };
-          if (plasmaTargetId !== closest.id) {
-            plasmaTargetId = closest.id; plasmaFocusTime = Date.now(); plasmaDamage = 2;
-          } else {
-            const secs = Math.floor((Date.now() - plasmaFocusTime) / 1000);
-            plasmaDamage = Math.min(6, 2 + secs);
-          }
-          closest.hp -= plasmaDamage; closest.isBurning = true;
-          if (closest.hp <= 0) {
-            closest.isDead = true; zombiesKilled++;
-            plasmaTargetId = null; plasmaDamage = 2;
-          }
-        } else {
-          plasmaBeamEnd = { x: maxEndX, y: maxEndY };
-          plasmaTargetId = null; plasmaDamage = 2;
-        }
-      } else if (activeWeapon === 'shotgun') {
+      if (activeWeapon === 'shotgun') {
         if (currentClip <= 0) { reload(); return; }
         currentClip--; playSfx('shotgun');
         // Exactly 5 pellets exit shotgun barrel
@@ -486,20 +480,21 @@ export function generateStandaloneHtml(): string {
     }
 
     // Spawn single zombie
-    function spawnZombie(type) {
+    function spawnZombie(type, customY, customX, spitterDelayTicks) {
       if (zombiesSpawned >= totalNightZombies) return;
       zombiesSpawned++;
-      let hp = type === 'boss' ? 7000 : type === 'fat' ? 140 : type === 'spitter' ? 70 : 60;
-      let spd = type === 'boss' ? 0.42 : type === 'fat' ? 0.6 : type === 'runner' ? 1.4 : 0.9;
+      let hp = type === 'boss' ? 7000 : type === 'fat' ? 140 : type === 'spitter' ? 70 : type === 'dog' ? 48 : 60;
+      let spd = type === 'boss' ? 0.42 : type === 'fat' ? 0.6 : type === 'dog' ? 2.25 : 0.9;
       zombies.push({
         id: Math.random(), type,
-        x: 980 + Math.random() * 40, y: 150 + Math.random() * 300,
+        x: customX !== undefined ? customX : (980 + Math.random() * 40),
+        y: customY !== undefined ? customY : GAME_LANES[Math.floor(Math.random() * 3)],
         hp, maxHp: hp, speed: spd, isDead: false,
-        steps: 0, hasSpit: false, isBurning: false
+        steps: 0, spitterDelayTicks: spitterDelayTicks || 0, hasSpit: false, isBurning: false
       });
     }
 
-    // Normal Nights: 20 all at once, then 25, then 35
+    // Normal Nights: 20 per formation group; varied mixes of Fat/Normal and some Night 4+ formations with 3 rear Spitters
     function checkWaves() {
       const living = zombies.filter(z => !z.isDead).length;
       if (day === 3) {
@@ -512,17 +507,26 @@ export function generateStandaloneHtml(): string {
         return;
       }
 
-      if (waveStep === 1) {
+      if (waveStep === 1 || (living <= 1 && zombiesSpawned < totalNightZombies)) {
         const count = Math.min(20, totalNightZombies - zombiesSpawned);
-        for (let i = 0; i < count; i++) {
-          spawnZombie(day === 1 ? (Math.random() < 0.12 ? 'fat' : 'normal') : day === 4 ? (Math.random() < 0.3 ? 'spitter' : 'normal') : 'normal');
+        const batchNumber = Math.floor(zombiesSpawned / 20);
+        const includeSpitters = day >= 4 && count >= 3 && (batchNumber % 2 === 1);
+        if (includeSpitters) {
+          const spitterCount = Math.min(3, count);
+          const frontCount = count - spitterCount;
+          for (let i = 0; i < frontCount; i++) {
+            spawnZombie(Math.random() < 0.28 ? 'fat' : 'normal');
+          }
+          for (let s = 0; s < spitterCount; s++) {
+            spawnZombie('spitter', GAME_LANES[s % 3], 1030 + s * 16, s * 60);
+          }
+        } else {
+          const fatChance = day === 1 ? 0.12 : batchNumber % 3 === 0 ? 0.45 : 0.22;
+          for (let i = 0; i < count; i++) {
+            spawnZombie(Math.random() < fatChance ? 'fat' : 'normal');
+          }
         }
         waveStep = 2;
-      } else if (living <= 1 && zombiesSpawned < totalNightZombies) {
-        const count = Math.min(20, totalNightZombies - zombiesSpawned);
-        for (let i = 0; i < count; i++) {
-          spawnZombie(day === 1 ? (Math.random() < 0.12 ? 'fat' : 'normal') : day === 4 ? (Math.random() < 0.3 ? 'spitter' : 'normal') : 'normal');
-        }
       }
     }
 
@@ -530,10 +534,10 @@ export function generateStandaloneHtml(): string {
       document.getElementById('hudNight').innerText = 'الليلة ' + day;
       document.getElementById('hudZombies').innerText = 'الزومبي المتبقي: ' + Math.max(0, totalNightZombies - zombiesKilled);
       document.getElementById('hudBarricade').innerText = '🛡️ المتراس: ' + Math.max(0, Math.round(barricadeHp)) + '/' + maxBarricadeHp + ' HP';
-      document.getElementById('tbWeapon').innerText = activeWeapon === 'shotgun' ? 'بندقية صيد بامب شوزن (5 مقذوفات)' : activeWeapon === 'plasma_rifle' ? 'سلاح بلازما الحارق' : 'رشاش ميكرو عوزي';
-      document.getElementById('tbAmmo').innerText = activeWeapon === 'plasma_rifle' ? plasmaBattery.toFixed(1) + 's / 20.0s' : currentClip + ' / ' + maxClip;
+      document.getElementById('tbWeapon').innerText = activeWeapon === 'shotgun' ? 'بندقية صيد بامب شوزن (5 مقذوفات)' : activeWeapon === 'mp40' ? 'رشاش MP40' : activeWeapon === 'knife' ? 'سكين البقاء التكتيكي' : 'مسدس المسامير (مسدس البسامير)';
+      document.getElementById('tbAmmo').innerText = currentClip + ' / ' + maxClip;
       const pd = document.getElementById('tbPlasmaDmg');
-      if (activeWeapon === 'plasma_rifle') { pd.style.display = 'inline-block'; pd.innerText = '⚡ الضرر: ' + plasmaDamage + '/6'; }
+      
       else { pd.style.display = 'none'; }
       document.getElementById('btnAbility').innerText = abilityCooldown > 0 ? '⚡ قدرة ' + (equippedAbility === 'baraq' ? 'براق' : 'شهد') + ' (' + Math.ceil(abilityCooldown) + 's)' : '⚡ قدرة ' + (equippedAbility === 'baraq' ? 'براق' : 'شهد') + ' [E]';
       document.getElementById('btnMine').innerText = 'لغم [F] (' + mineCount + ')';
@@ -565,6 +569,7 @@ export function generateStandaloneHtml(): string {
       isCombat = false;
       availableHours = 12; // Player receives 12 hours upon winning
       hasUsedDayHours = false;
+      scavHours = 0; weapHours = 0; survHours = 0; repHours = 0;
       document.getElementById('dayHubScreen').style.display = 'flex';
       updateHubDisplay();
     }
@@ -577,7 +582,7 @@ export function generateStandaloneHtml(): string {
       document.getElementById('repHoursText').innerText = repHours + 'س';
       document.getElementById('scavYield').innerText = '+' + (scavHours * 3) + ' قطع غيار / ' + Math.floor(scavHours / 2) + ' بطارية';
       document.getElementById('repYield').innerText = '+' + (repHours * 25) + ' HP تصليح';
-      document.getElementById('weapYield').innerText = weapHours >= 10 ? '🎉 سلاحان: شوزن + عوزي' : weapHours >= 5 ? '🎉 سلاح مضمون: شوزن بامب' : '⚠️ يتطلب 5 ساعات على الأقل';
+      document.getElementById('weapYield').innerText = weapHours >= 10 ? '🎉 سلاحان: شوزن + MP40' : weapHours >= 5 ? '🎉 سلاح مضمون: ' + (!unlockedShotgun ? 'شوزن بامب' : 'رشاش MP40') : '⚠️ يتطلب 5 ساعات على الأقل';
       document.getElementById('survYield').innerText = survHours >= 10 ? '🎉 إنقاذ ناجٍ مضمون!' : '⚠️ يتطلب 10 ساعات بنفس اليوم';
 
       const btnExec = document.getElementById('btnExecuteDay');
@@ -613,10 +618,39 @@ export function generateStandaloneHtml(): string {
       hasUsedDayHours = true;
       playSfx('shotgun');
       barricadeHp = Math.min(maxBarricadeHp, barricadeHp + repHours * 25);
-      plasmaBattery = 20.0; // Recharge battery
+
       mineCount += 1; molotovCount += 1;
+      
+      let weaponMsg = '';
+      if (weapHours >= 5) {
+        if (!unlockedShotgun) {
+          unlockedShotgun = true;
+          secondaryWeapon = 'shotgun';
+          totalShells += 60;
+          weaponMsg = '\n🎉 تم العثور على بندقية صيد بامب شوزن + 60 خرطوش!';
+        } else if (!unlockedMp40) {
+          unlockedMp40 = true;
+          secondaryWeapon = 'mp40';
+          totalSmg += 90;
+          weaponMsg = '\n🎉 تم العثور على رشاش MP40 + 90 طلقة!';
+        }
+      }
+      
+      let survMsg = '';
+      if (survHours >= 10) {
+        if (!recruitedBaraq) {
+          recruitedBaraq = true;
+          equippedAbility = 'baraq';
+          survMsg = '\n🎉 تم إنقاذ براق رجل الأمن بنجاح!';
+        } else if (!recruitedShahd) {
+          recruitedShahd = true;
+          equippedAbility = 'shahd';
+          survMsg = '\n🎉 تم إنقاذ شهد الصيدلانية بنجاح!';
+        }
+      }
+
       updateHubDisplay();
-      alert('تم تنفيذ خطة الساعات بنجاح! تم الحصول على الغنائم وإصلاح المتراس.');
+      alert('تم تنفيذ خطة الساعات بنجاح! تم الحصول على الغنائم وإصلاح المتراس.' + weaponMsg + survMsg);
     };
 
     // Start Next Night
@@ -642,10 +676,6 @@ export function generateStandaloneHtml(): string {
       playerY += (targetPlayerY - playerY) * 0.15;
       checkWaves();
       if (abilityCooldown > 0) abilityCooldown = Math.max(0, abilityCooldown - 0.016);
-      if (activeWeapon === 'plasma_rifle' && isMouseDown && plasmaBattery > 0) {
-        plasmaBattery = Math.max(0, plasmaBattery - 0.016);
-        shoot();
-      }
 
       // Bullets & raycast collisions
       for (let i = bullets.length - 1; i >= 0; i--) {
@@ -698,9 +728,9 @@ export function generateStandaloneHtml(): string {
       // Zombies update
       for (let z of zombies) {
         if (z.isDead) continue;
-        if (z.type === 'spitter' && !z.hasSpit) {
+        if (z.type === 'spitter') {
           z.steps++;
-          if (z.steps > 120) {
+          if (z.steps >= 120 + (z.spitterDelayTicks || 0) && (z.steps - (120 + (z.spitterDelayTicks || 0))) % 240 === 0) {
             z.hasSpit = true; playSfx('acid');
             acidSpits.push({ x: z.x - 10, y: z.y });
           }
@@ -716,8 +746,12 @@ export function generateStandaloneHtml(): string {
           }
         }
 
-        if (z.x > 246) z.x -= z.speed;
-        else {
+        if (z.x > 246) {
+          const stepCycle = ((Date.now() * 0.0032 * (z.speed || 0.6) + (z.id * 1.7)) % 1 + 1) % 1;
+          const walkFrame = Math.floor(stepCycle * 4);
+          const stridePulse = (walkFrame === 0 || walkFrame === 2) ? 0.75 : 1.25;
+          z.x -= z.speed * stridePulse;
+        } else {
           barricadeHp = Math.max(0, barricadeHp - 0.25);
           barricadeDamageTaken += 0.25;
         }
@@ -745,11 +779,6 @@ export function generateStandaloneHtml(): string {
       ctx.fillStyle = '#64748b'; ctx.fillRect(230, 100, 22, 10); ctx.fillRect(230, 260, 22, 10); ctx.fillRect(230, 420, 22, 10);
       // Player
       ctx.fillStyle = '#f59e0b'; ctx.beginPath(); ctx.arc(180, playerY, 13, 0, Math.PI * 2); ctx.fill();
-      // Beam (Stops at hit target)
-      if (activeWeapon === 'plasma_rifle' && isMouseDown && plasmaBattery > 0) {
-        ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 4;
-        ctx.beginPath(); ctx.moveTo(180, playerY); ctx.lineTo(plasmaBeamEnd.x, plasmaBeamEnd.y); ctx.stroke();
-      }
       // Bullets
       ctx.fillStyle = '#fde047';
       for (let b of bullets) { ctx.beginPath(); ctx.arc(b.x, b.y, 3, 0, Math.PI * 2); ctx.fill(); }
@@ -759,20 +788,244 @@ export function generateStandaloneHtml(): string {
       // Landmines
       ctx.fillStyle = '#ef4444';
       for (let m of landmines) { ctx.beginPath(); ctx.arc(m.x, m.y, 6, 0, Math.PI * 2); ctx.fill(); }
-      // Zombies
+      // Zombies (Real pixel-art sprites with natural human proportions, NO circles or ellipses)
       for (let z of zombies) {
         if (z.isDead) continue;
-        ctx.fillStyle = z.type === 'boss' ? '#991b1b' : z.type === 'fat' ? '#16a34a' : z.type === 'spitter' ? '#047857' : z.type === 'runner' ? '#ea580c' : '#15803d';
+
+        // Ground shadow
+        ctx.fillStyle = 'rgba(0,0,0,0.35)';
         ctx.beginPath();
-        if (z.type === 'boss') ctx.arc(z.x, z.y, 28, 0, Math.PI * 2);
-        else ctx.ellipse(z.x, z.y, z.type === 'fat' ? 18 : 12, 24, 0, 0, Math.PI * 2);
+        ctx.ellipse(z.x, z.y + 32, 16, 4, 0, 0, Math.PI * 2);
         ctx.fill();
 
-        // Health bar above zombie
-        const barW = z.type === 'boss' ? 60 : 26;
-        ctx.fillStyle = 'rgba(0,0,0,0.6)'; ctx.fillRect(z.x - barW/2, z.y - 30, barW, 4);
+        if (z.type === 'normal') {
+          const v = Math.abs(Math.floor(z.id * 1000)) % 3;
+          const sImg = normalZombieSprites[v];
+          const t = Date.now();
+          const isAtk = z.x <= 260;
+          const stepCycle = ((t * 0.0032 * (z.speed || 0.6) + (z.id * 1.7)) % 1 + 1) % 1;
+          const walkPhase = stepCycle * Math.PI * 2;
+          const walkFrame = Math.floor(stepCycle * 4);
+
+          let walkBob = 0;
+          let torsoLean = -0.055; // Upright stance with slight natural forward lean
+          let shoulderSway = 0;
+          let swayX = 0;
+
+          if (isAtk) {
+            const attackPhase = (t * 0.006 + (z.id % 5)) % (Math.PI * 2);
+            torsoLean = -0.07 + Math.sin(attackPhase) * 0.025;
+            walkBob = Math.abs(Math.sin(attackPhase)) * 1.0;
+            swayX = Math.sin(attackPhase) * 0.5;
+          } else {
+            walkBob = Math.abs(Math.sin(walkPhase)) * 0.5;
+            shoulderSway = 0;
+            swayX = Math.sin(walkPhase) * 0.25;
+          }
+
+          // Organic, heavy, slow undead head movement (ultra-subtle micro-motion)
+          let headTilt = 0, headDroop = 0;
+          if (isAtk) {
+            const attackPhase = (t * 0.005 + (z.id % 5)) % (Math.PI * 2);
+            headTilt = Math.sin(attackPhase) * 0.010;
+            headDroop = -0.010;
+          } else {
+            headTilt = Math.sin(walkPhase) * 0.006;
+            headDroop = -0.008 + Math.cos(walkPhase) * 0.002;
+          }
+
+          if (sImg && sImg.complete && sImg.naturalWidth > 0) {
+            ctx.save();
+            ctx.translate(z.x + swayX, z.y + walkBob);
+            ctx.rotate(torsoLean + shoulderSway);
+            ctx.scale(-1, 1);
+            ctx.imageSmoothingEnabled = false;
+
+            const meta = zombieSpriteMetas[v] || { w: sImg.naturalWidth, h: sImg.naturalHeight, waistY: Math.floor(sImg.naturalHeight * 0.5), splitX: Math.floor(sImg.naturalWidth * 0.5), neckY: Math.floor(sImg.naturalHeight * 0.25) };
+            const targetH = 68;
+            const s = targetH / meta.h;
+            const targetW = meta.w * s;
+            const waistYDest = -targetH / 2 + meta.waistY * s;
+
+            // 4-frame alternating footwork animation & Synchronized Arm Sway
+            let backLegAngle = 0, frontLegAngle = 0, backLegLift = 0, frontLegLift = 0;
+            let armAngle = 0, armLift = 0;
+
+            if (isAtk) {
+              const attackPhase = (t * 0.008 + (z.id % 5)) % (Math.PI * 2);
+              armAngle = -0.12 + Math.sin(attackPhase) * 0.12;
+              armLift = Math.cos(attackPhase) * 2.2;
+            } else {
+              if (walkFrame === 0) {
+                frontLegAngle = -0.11; backLegAngle = 0.11;
+                armAngle = -0.07; armLift = -1.5;
+              } else if (walkFrame === 1) {
+                frontLegAngle = -0.02; backLegAngle = 0.04; backLegLift = -2;
+                armAngle = 0.03; armLift = 0.5;
+              } else if (walkFrame === 2) {
+                frontLegAngle = 0.11; backLegAngle = -0.11;
+                armAngle = -0.06; armLift = -1.2;
+              } else {
+                frontLegAngle = 0.04; backLegAngle = -0.02; frontLegLift = -2;
+                armAngle = 0.04; armLift = 0.8;
+              }
+            }
+
+            // 1. Back Leg
+            ctx.save();
+            const backHipX = -targetW / 2 + (meta.splitX * 0.5) * s;
+            ctx.translate(backHipX, waistYDest);
+            ctx.rotate(backLegAngle);
+            const backSw = meta.splitX + 3;
+            const backSh = meta.h - meta.waistY;
+            ctx.drawImage(sImg, 0, meta.waistY, backSw, backSh, -(meta.splitX * 0.5) * s, backLegLift, backSw * s, backSh * s);
+            ctx.restore();
+
+            // 2. Front Leg
+            ctx.save();
+            const frontHipX = -targetW / 2 + (meta.splitX + (meta.w - meta.splitX) * 0.5) * s;
+            ctx.translate(frontHipX, waistYDest);
+            ctx.rotate(frontLegAngle);
+            const frontSx = meta.splitX - 3;
+            const frontSw = meta.w - frontSx;
+            const frontSh = meta.h - meta.waistY;
+            ctx.drawImage(sImg, frontSx, meta.waistY, frontSw, frontSh, -(frontSw * 0.5) * s, frontLegLift, frontSw * s, frontSh * s);
+            ctx.restore();
+
+            // 3. Torso & Chest (below neck)
+            const upperSh = meta.waistY + 4;
+            const torsoSw = meta.splitX + 6;
+            const neckY = meta.neckY;
+            const chestSy = neckY;
+            const chestSh = upperSh - chestSy;
+            const chestDy = -targetH / 2 + chestSy * s;
+            const chestDh = chestSh * s;
+            ctx.drawImage(sImg, 0, chestSy, torsoSw, chestSh, -targetW / 2, chestDy, torsoSw * s, chestDh);
+
+            // 4. Head (heavy, slow undead tilt and droop)
+            ctx.save();
+            const neckPivotX = -targetW / 2 + (meta.splitX * 0.48) * s;
+            const neckPivotY = -targetH / 2 + neckY * s;
+            ctx.translate(neckPivotX, neckPivotY);
+            ctx.rotate(headTilt + headDroop);
+            const headSh = neckY + 4;
+            const headDx = -(meta.splitX * 0.48) * s;
+            const headDy = -neckY * s;
+            ctx.drawImage(sImg, 0, 0, torsoSw, headSh, headDx, headDy, torsoSw * s, headSh * s);
+            ctx.restore();
+
+            // 5. Outstretched Arms & Hands
+            ctx.save();
+            const shoulderX = -targetW / 2 + meta.splitX * s;
+            const shoulderY = -targetH / 2 + (meta.waistY * 0.62) * s;
+            ctx.translate(shoulderX, shoulderY);
+            ctx.rotate(armAngle);
+            const armSx = meta.splitX - 6;
+            const armSw = meta.w - armSx;
+            const armSh = upperSh;
+            const armDx = -6 * s;
+            const armDy = -(meta.waistY * 0.62) * s + armLift;
+            ctx.drawImage(sImg, armSx, 0, armSw, armSh, armDx, armDy, armSw * s, armSh * s);
+            ctx.restore();
+
+            ctx.imageSmoothingEnabled = true;
+            ctx.restore();
+          } else {
+            // Natural human silhouette fallback (NEVER circles/ellipses)
+            const col = v === 0 ? '#2d3340' : v === 1 ? '#785f43' : '#dc2626';
+            ctx.fillStyle = '#5c8352'; // olive head
+            ctx.fillRect(z.x - 7, z.y - 32 + walkBob, 14, 12);
+            ctx.fillStyle = col; // clothes torso
+            ctx.fillRect(z.x - 9, z.y - 20 + walkBob, 18, 24);
+            ctx.fillStyle = '#1e293b'; // legs
+            ctx.fillRect(z.x - 8, z.y + 4 + walkBob, 7, 26);
+            ctx.fillRect(z.x + 1, z.y + 4 + walkBob, 7, 26);
+          }
+        } else if (z.type === 'boss') {
+          // Boss figure (gargantuan pixel brute)
+          ctx.fillStyle = '#7f1d1d';
+          ctx.fillRect(z.x - 22, z.y - 38, 44, 56);
+          ctx.fillStyle = '#991b1b';
+          ctx.fillRect(z.x - 16, z.y - 52, 32, 18);
+          ctx.fillStyle = '#450a0a';
+          ctx.fillRect(z.x - 18, z.y + 18, 14, 20);
+          ctx.fillRect(z.x + 4, z.y + 18, 14, 20);
+        } else if (z.type === 'fat') {
+          // Fat zombie: bulky humanoid shopper
+          ctx.fillStyle = '#166534';
+          ctx.fillRect(z.x - 18, z.y - 24, 36, 40);
+          ctx.fillStyle = '#15803d';
+          ctx.fillRect(z.x - 11, z.y - 38, 22, 16);
+          ctx.fillStyle = '#14532d';
+          ctx.fillRect(z.x - 16, z.y + 16, 13, 20);
+          ctx.fillRect(z.x + 3, z.y + 16, 13, 20);
+        } else if (z.type === 'dog') {
+          // Zombie Dog: 2 distinct horror pixel art variants with running animation
+          const isBulldog = Math.floor(z.id * 10) % 2 === 1;
+          const runPhase = (Date.now() * 0.009 * (z.speed || 2.2)) % (Math.PI * 2);
+          const legSwing = Math.sin(runPhase) * 6;
+          
+          if (!isBulldog) {
+            // Undead Doberman Hound: black/rust coat, exposed skull bone, crimson eye, bloody ribs
+            ctx.fillStyle = '#18181b';
+            ctx.fillRect(z.x - 16, z.y - 6, 32, 14); // Sleek body
+            ctx.fillStyle = '#09090b';
+            ctx.fillRect(z.x - 8, z.y - 4, 16, 12);
+            // Exposed white skull & teeth
+            ctx.fillStyle = '#f8fafc';
+            ctx.fillRect(z.x - 24, z.y - 12, 10, 8);
+            ctx.fillRect(z.x - 28, z.y - 8, 6, 5);
+            ctx.fillStyle = '#ef4444'; // Glowing crimson eye
+            ctx.fillRect(z.x - 22, z.y - 10, 2, 2);
+            // Bloody ribs
+            ctx.fillStyle = '#991b1b';
+            ctx.fillRect(z.x - 6, z.y - 2, 10, 6);
+            ctx.fillStyle = '#f8fafc';
+            ctx.fillRect(z.x - 4, z.y - 2, 1.5, 6);
+            ctx.fillRect(z.x, z.y - 2, 1.5, 6);
+            // Running slender legs
+            ctx.fillStyle = '#27272a';
+            ctx.fillRect(z.x - 14 - legSwing, z.y + 8, 3, 10);
+            ctx.fillRect(z.x + 8 + legSwing, z.y + 8, 3, 10);
+          } else {
+            // Rotting Mutant Bulldog Beast: heavy muscular shoulders, protruding lower tusks, toxic pustules
+            ctx.fillStyle = '#3f4f43';
+            ctx.fillRect(z.x - 18, z.y - 10, 36, 18); // Broad heavy torso
+            ctx.fillStyle = '#243127';
+            ctx.fillRect(z.x - 26, z.y - 12, 14, 16); // Massive heavy skull & jowls
+            ctx.fillStyle = '#f8fafc'; // Protruding tusks
+            ctx.fillRect(z.x - 28, z.y - 4, 3, 4);
+            ctx.fillRect(z.x - 24, z.y - 2, 2, 3);
+            ctx.fillStyle = '#a3e635'; // Toxic green eye
+            ctx.fillRect(z.x - 23, z.y - 10, 2, 2);
+            // Toxic glowing pustules/boils
+            ctx.fillStyle = '#84cc16';
+            ctx.fillRect(z.x - 10, z.y - 9, 3, 3);
+            ctx.fillRect(z.x + 2, z.y - 8, 4, 3);
+            ctx.fillStyle = '#fef08a';
+            ctx.fillRect(z.x - 9, z.y - 8, 1.5, 1.5);
+            ctx.fillRect(z.x + 3, z.y - 7, 2, 1.5);
+            // Heavy squat running legs
+            ctx.fillStyle = '#243127';
+            ctx.fillRect(z.x - 16 - legSwing, z.y + 8, 5, 9);
+            ctx.fillRect(z.x + 6 + legSwing, z.y + 8, 5, 9);
+          }
+        } else {
+          // Spitter: toxic green
+          ctx.fillStyle = '#047857';
+          ctx.fillRect(z.x - 7, z.y - 22, 14, 28);
+          ctx.fillStyle = '#10b981';
+          ctx.fillRect(z.x - 6, z.y - 34, 12, 14);
+          ctx.fillStyle = '#1e293b';
+          ctx.fillRect(z.x - 6, z.y + 6, 6, 26);
+          ctx.fillRect(z.x + 1, z.y + 6, 6, 26);
+        }
+
+        // Health bar above zombie head
+        const barW = z.type === 'boss' ? 60 : 30;
+        ctx.fillStyle = 'rgba(0,0,0,0.65)'; ctx.fillRect(z.x - barW/2, z.y - 42, barW, 4);
         ctx.fillStyle = z.type === 'boss' ? '#ef4444' : '#22c55e';
-        ctx.fillRect(z.x - barW/2, z.y - 30, barW * Math.max(0, z.hp / z.maxHp), 4);
+        ctx.fillRect(z.x - barW/2, z.y - 42, barW * Math.max(0, z.hp / z.maxHp), 4);
       }
 
       updateUI();

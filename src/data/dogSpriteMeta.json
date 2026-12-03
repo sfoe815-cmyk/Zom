@@ -1,0 +1,46 @@
+{
+  "doberman": [
+    {
+      "w": 357,
+      "h": 244,
+      "filename": "dog_doberman_f0.png"
+    },
+    {
+      "w": 453,
+      "h": 230,
+      "filename": "dog_doberman_f1.png"
+    },
+    {
+      "w": 447,
+      "h": 227,
+      "filename": "dog_doberman_f2.png"
+    },
+    {
+      "w": 430,
+      "h": 226,
+      "filename": "dog_doberman_f3.png"
+    }
+  ],
+  "bulldog": [
+    {
+      "w": 459,
+      "h": 260,
+      "filename": "dog_bulldog_f0.png"
+    },
+    {
+      "w": 469,
+      "h": 266,
+      "filename": "dog_bulldog_f1.png"
+    },
+    {
+      "w": 442,
+      "h": 258,
+      "filename": "dog_bulldog_f2.png"
+    },
+    {
+      "w": 468,
+      "h": 262,
+      "filename": "dog_bulldog_f3.png"
+    }
+  ]
+}

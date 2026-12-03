@@ -1,4 +1,4 @@
-import { Weapon, Survivor, CraftingRecipe, WeaponId } from '../types/game';
+import { Weapon, Survivor, CraftingRecipe, WeaponId, BossPerkDefinition } from '../types/game';
 
 export const INITIAL_WEAPONS: Record<WeaponId, Weapon> = {
   nail_gun: {
@@ -63,15 +63,69 @@ export const INITIAL_WEAPONS: Record<WeaponId, Weapon> = {
     damage: 46,
     fireRate: 120,
     clipSize: 80,
-    reloadTime: 90, // 1.5 minutes (90 seconds)
+    reloadTime: 10, // 10 seconds magazine reload
     spread: 0.08,
     pellets: 1,
     range: 1100,
     unlocked: false,
     ammoType: 'rifle',
     isAutomatic: true,
-    description: 'Heavy squad automatic machine gun with an 80-round belt box. An allied survivor must spend 90 seconds (1.5 minutes) reloading it while you use your other weapon.',
-    descriptionAr: 'رشاش آلي ثقيل بحزام 80 طلقة وقوة هائلة. يتوقف أحد الناجين لتلقيمه لمدة دقيقة ونصف (90 ثانية) بينما تواصل القتال بسلاحك الآخر.'
+    description: 'Heavy squad automatic machine gun with an 80-round belt box. Requires 10 seconds to change its heavy ammunition box.',
+    descriptionAr: 'رشاش آلي ثقيل بحزام 80 طلقة وقوة هائلة. يتطلب 10 ثوانٍ كاملة لتبديل مخزن الذخيرة الثقيل.'
+  },
+  awm: {
+    id: 'awm',
+    name: 'AWM Sniper Rifle',
+    nameAr: 'قناص الأوم (AWM)',
+    category: 'rifle',
+    damage: 185,
+    fireRate: 1350,
+    clipSize: 5,
+    reloadTime: 2.8,
+    spread: 0.004,
+    pellets: 1,
+    range: 1200,
+    unlocked: false,
+    ammoType: 'awm',
+    isAutomatic: false,
+    description: 'Heavy .338 bolt-action sniper rifle. Deploys on its bipod onto the supermarket fort barricade rather than being held in hand, firing devastating precision rounds.',
+    descriptionAr: 'بندقية قنص ثقيلة عيار .338 تُثبّت على متراس الحصن بدلاً من حملها باليد، وتطلق رصاصاً خارقاً فائق الدقة والضرر.'
+  },
+  magnum: {
+    id: 'magnum',
+    name: '.357 Magnum Revolver',
+    nameAr: 'مسدس ماغنوم (.357)',
+    category: 'pistol',
+    damage: 165,
+    fireRate: 560,
+    clipSize: 6,
+    reloadTime: 2.1,
+    spread: 0.015,
+    pellets: 1,
+    range: 950,
+    unlocked: false,
+    ammoType: 'magnum',
+    isAutomatic: false,
+    description: 'Heavy 6-shot .357 Magnum revolver. Fires lethal high-stopping-power rounds that pierce straight through 2 lined-up zombies.',
+    descriptionAr: 'مسدس ماغنوم ثقيل بـ 6 طلقات في الأسطوانة. يطلق رصاصاً قاتلاً ذا قوة إيقاف فائقة يخترق زومبيين مصطفين خلف بعضهما.'
+  },
+  flamethrower: {
+    id: 'flamethrower',
+    name: 'Improvised Flamethrower',
+    nameAr: 'قاذف اللهب',
+    category: 'rifle',
+    damage: 2,
+    fireRate: 90,
+    clipSize: 100,
+    reloadTime: 2.6,
+    spread: 0.11,
+    pellets: 1,
+    range: 430,
+    unlocked: false,
+    ammoType: 'gas',
+    isAutomatic: true,
+    description: 'Pressurized extinguisher flamethrower. Blasts a medium-range stream of roaring fire that drains 2 HP continuously while trained on zombies.',
+    descriptionAr: 'قاذف لهب يدوي بأسطوانة ضغط، يطلق تياراً متواصلاً من النار بمدى متوسط يُفقد الزومبي 2 من دمه باستمرار طالما كانت النار مسلّطة عليه.'
   },
   knife: {
     id: 'knife',
@@ -90,24 +144,6 @@ export const INITIAL_WEAPONS: Record<WeaponId, Weapon> = {
     isAutomatic: false,
     description: 'Sharp store utility blade. Zero ammo required for desperate close encounters.',
     descriptionAr: 'سكين حاد لا يحتاج لأي ذخيرة للمواجهات القريبة الطارئة.'
-  },
-  plasma_rifle: {
-    id: 'plasma_rifle',
-    name: 'Incendiary Plasma Cannon',
-    nameAr: 'سلاح بلازما الحارق',
-    category: 'rifle',
-    damage: 2,
-    fireRate: 60,
-    clipSize: 120,
-    reloadTime: 1.8,
-    spread: 0.01,
-    pellets: 1,
-    range: 1100,
-    unlocked: false,
-    ammoType: 'energy',
-    isAutomatic: true,
-    description: 'Experimental directed-energy beam. Targets a single zombie with ramping damage from 2 to 6, vaporizing acid spits and burning targets.',
-    descriptionAr: 'سلاح بلازما يطلق شعاعاً حارقاً على زومبي واحد بضرر يبدأ بـ 2 ويتصاعد كل ثانية حتى 6، ويدمر بصقات الحمض بالكامل!'
   }
 };
 
@@ -321,15 +357,54 @@ export const CRAFTING_RECIPES: CraftingRecipe[] = [
   },
   {
     id: 'craft_rifle',
-    name: 'Machined Rifle Cartridges (60 rounds)',
+    name: 'PKC Machine Gun Ammunition (60 rounds)',
     nameAr: 'تصنيع ذخيرة رشاش PKC (60 طلقة)',
     category: 'ammo',
     cost: { scrapMetal: 2, chemicals: 2 },
     outputCount: 60,
-    description: 'High-caliber linked ammunition compatible with the PKC Heavy Machine Gun.',
-    descriptionAr: 'ذخيرة دقيقة عالية القوة لرشاش PKC الثقيل (60 طلقة).',
+    description: 'High-caliber 7.62mm belt ammunition exclusively for the PKC Heavy Machine Gun (60 rounds).',
+    descriptionAr: 'ذخيرة ثقيلة عيار 7.62 ملم مخصصة لرشاش بي كي سي PKC الثقيل (60 طلقة).',
     craftEffect: (state) => {
       state.ammoStock.rifle += 60;
+    }
+  },
+  {
+    id: 'craft_magnum',
+    name: '.357 Magnum Ammunition (35 rounds)',
+    nameAr: 'تصنيع ذخيرة مسدس ماغنوم (35 طلقة)',
+    category: 'ammo',
+    cost: { scrapMetal: 1, chemicals: 1 },
+    outputCount: 35,
+    description: 'Presses 35 heavy-stopping-power .357 Magnum revolver cartridges.',
+    descriptionAr: 'تصنيع 35 طلقة قوية مخصصة حصرياً لمسدس الماغنوم.',
+    craftEffect: (state) => {
+      state.ammoStock.magnum += 35;
+    }
+  },
+  {
+    id: 'craft_awm',
+    name: 'AWM Sniper Ammunition (30 rounds)',
+    nameAr: 'تصنيع ذخيرة قناص الأوم AWM (30 طلقة)',
+    category: 'ammo',
+    cost: { scrapMetal: 2, chemicals: 1 },
+    outputCount: 30,
+    description: 'Machined .338 armor-piercing sniper cartridges exclusively for the AWM Sniper Rifle (30 rounds).',
+    descriptionAr: 'تصنيع 30 طلقة قنص فائقة الاختراق مخصصة حصرياً لسلاح الأوم AWM.',
+    craftEffect: (state) => {
+      state.ammoStock.awm += 30;
+    }
+  },
+  {
+    id: 'craft_gas',
+    name: 'Flamethrower Gas Canister (60 ammo)',
+    nameAr: 'تصنيع قنينة غاز لقاذف اللهب (60 ذخيرة)',
+    category: 'ammo',
+    cost: { alcohol: 1, chemicals: 1 },
+    outputCount: 60,
+    description: 'Pressurizes alcohol and store chemicals into a gas canister yielding 60 ammo for the Flamethrower.',
+    descriptionAr: 'تعبئة قنينة غاز مضغوطة لقاذف اللهب تمنح 60 ذخيرة احتراق.',
+    craftEffect: (state) => {
+      state.ammoStock.gas += 60;
     }
   }
 ];
@@ -370,5 +445,104 @@ export const SUPERMARKET_AISLES = [
     descAr: 'براميل المنظفات والبارود، خزائن الحراسة، ومخابئ الأسلحة.',
     icon: '📦',
     lootFocus: 'Weapons, Ammo & Chemicals'
+  }
+];
+
+export const BOSS_PERKS: BossPerkDefinition[] = [
+  {
+    id: 'piercing_rounds',
+    name: 'Armor-Piercing Rounds',
+    nameAr: 'رصاص خارق للزومبي',
+    shortTag: '5% Pierce',
+    shortTagAr: 'اختراق 5%',
+    description: 'Bullets fired by you have a 5% chance to pierce straight through a zombie and strike enemies behind it.',
+    descriptionAr: 'يمنح كل طلقة تطلقها احتمال 5% لاختراق جسد الزومبي وإكمال مسارها لإصابة الزومبي خلفه.',
+    tokenCost: 1,
+    icon: '⚡',
+    category: 'weapon'
+  },
+  {
+    id: 'swift_cooldown',
+    name: 'Rapid Survivor Readiness',
+    nameAr: 'تسريع قدرات الناجين (15ث)',
+    shortTag: '15s Cooldown',
+    shortTagAr: 'تجهيز 15 ثانية',
+    description: 'Reduces all survivor ultimate ability cooldowns (Baraq, Shahd, etc.) from 20 seconds down to 15 seconds.',
+    descriptionAr: 'يقلص مدة انتظار قدرات جميع الناجين (مثل قنص براق وسهم شهد الحارق) من 20 ثانية إلى 15 ثانية فقط.',
+    tokenCost: 1,
+    icon: '⏱️',
+    category: 'survivor'
+  },
+  {
+    id: 'fast_reload',
+    name: 'Tactical Speed Reload',
+    nameAr: 'تبديل مخازن سريع للجميع',
+    shortTag: '+40% Reload Speed',
+    shortTagAr: 'تلقيم أسرع 40%',
+    description: 'All weapons (including PKC Heavy MG, Shotgun, MP40 & Nail Gun) swap magazines 40% faster.',
+    descriptionAr: 'يجعل جميع الأسلحة (بما فيها رشاش PKC والشوزن وMP40 ومسدس المسامير) تبدّل المخزن أسرع بنسبة 40%.',
+    tokenCost: 2,
+    icon: '🔄',
+    category: 'weapon'
+  },
+  {
+    id: 'iron_vitality',
+    name: 'Iron Survivor Vitality',
+    nameAr: 'حيوية وصلابة القائد',
+    shortTag: '+35 Max HP & -20% Dmg',
+    shortTagAr: '+35 صحة و -20% ضرر',
+    description: 'Permanently increases Max Hero HP by +35 (and heals +35 immediately) and reduces incoming damage by 20%.',
+    descriptionAr: 'يرفع الحد الأقصى لصحة شخصيتك +35 نقطة دائمة (مع شفاء فوري)، ويقلل الضرر المستلم بنسبة 20%.',
+    tokenCost: 1,
+    icon: '❤️',
+    category: 'combat'
+  },
+  {
+    id: 'lethal_precision',
+    name: 'Lethal Precision & Cadence',
+    nameAr: 'دقة فتاكة وسرعة إطلاق',
+    shortTag: '6x Headshot & +15% Fire Rate',
+    shortTagAr: 'هيدشوت 6x وسرعة +15%',
+    description: 'Boosts headshot critical multiplier from 5x to 6x and increases fire rate across all weapons by +15%.',
+    descriptionAr: 'يرفع مضاعف إصابات الرأس القاتلة (الهيدشوت) من 5x إلى 6x ويزيد سرعة إطلاق النار لجميع الأسلحة +15%.',
+    tokenCost: 1,
+    icon: '🎯',
+    category: 'combat'
+  },
+  {
+    id: 'fortress_blueprint',
+    name: 'Self-Mending Fortress',
+    nameAr: 'تحصين هندسي متجدد',
+    shortTag: '+100 Cart HP & +3 HP/s',
+    shortTagAr: '+100 متانة وتجدد تلقائي',
+    description: 'Reinforces shopping cart barricade with +100 Max HP and repairs +3 HP/sec automatically during combat.',
+    descriptionAr: 'يزيد متانة متاريس عربات التسوق +100 نقطة ويجدد +3 نقاط صحة تلقائياً كل ثانية أثناء القتال الليلي.',
+    tokenCost: 1,
+    icon: '🛡️',
+    category: 'defense'
+  },
+  {
+    id: 'survivor_arsenal',
+    name: 'Survivor Weapon Assignment',
+    nameAr: 'تسليح الناجين بأسلحة المخزن',
+    shortTag: '1 Weapon / Survivor',
+    shortTagAr: 'سلاح لكل ناجٍ',
+    description: 'Unlocks equipping 1 scavenged weapon you own (not carried by you) to each survivor so they fight with stronger firepower alongside you.',
+    descriptionAr: 'يفتح ميزة تسليح كل ناجٍ بسلاح واحد إضافي من أسلحتك غير المستخدمة (غير المحمولة معك) ليقاتلوا بقوة نارية أكبر بجانبك.',
+    tokenCost: 1,
+    icon: '🔫',
+    category: 'survivor'
+  },
+  {
+    id: 'mine_mastery',
+    name: 'Tactical Mine Engineering',
+    nameAr: 'تعلم صنع الألغام التكتيكية',
+    shortTag: '2 Free Mines / Night',
+    shortTagAr: 'لغمان كل ليلة',
+    description: 'Master crafting Explosive & Glue Mines. Grants 2 free mines every night (Glue traps zombies, dogs & bosses for 6s with 0 damage; Explosive blasts an area), freely arranged on the empty supermarket map.',
+    descriptionAr: 'تتعلم صنع الألغام وتحصل مجاناً كل ليلة على لغمين: لغم غراء/صمغ (يلصق الزومبي والكلاب والزعماء 6 ثوانٍ دون ضرر) أو لغم متفجر، مع إمكانية توزيعهما على خريطة السوبرماركت الفارغة.',
+    tokenCost: 1,
+    icon: '💣',
+    category: 'defense'
   }
 ];

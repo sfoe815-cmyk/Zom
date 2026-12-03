@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { 
   Weapon, 
   Survivor, 
@@ -8,10 +8,14 @@ import {
   CraftingRecipe,
   Language, 
   WeaponId,
-  ResourceId
+  ResourceId,
+  BossPerkId,
+  PlannedTacticalMine
 } from '../types/game';
-import { CRAFTING_RECIPES, SUPERMARKET_AISLES } from '../data/gameData';
+import { CRAFTING_RECIPES, SUPERMARKET_AISLES, BOSS_PERKS } from '../data/gameData';
 import { audio } from '../utils/audio';
+import { AcidNeutralizerCutscene } from './AcidNeutralizerCutscene';
+import { TacticalMinePlannerModal } from './TacticalMinePlannerModal';
 import { 
   Wrench, 
   Search, 
@@ -36,7 +40,10 @@ import {
   ArrowRight,
   ArrowLeft,
   Zap,
-  X
+  X,
+  Trophy,
+  Lock,
+  MapPin
 } from 'lucide-react';
 
 interface DaytimeHubProps {
@@ -72,6 +79,16 @@ interface DaytimeHubProps {
   setAvailableDaylightHours?: React.Dispatch<React.SetStateAction<number>>;
   hasUsedDayHours?: boolean;
   setHasUsedDayHours?: React.Dispatch<React.SetStateAction<boolean>>;
+  bossSystemUnlocked?: boolean;
+  bossTokens?: number;
+  unlockedBossPerks?: BossPerkId[];
+  onUnlockBossPerk?: (perkId: BossPerkId) => void;
+  onAssignSurvivorWeapon?: (survivorId: string, weaponId: WeaponId | null) => void;
+  hasAcidNeutralizer?: boolean;
+  night4NoteDiscovered?: boolean;
+  onAcidNeutralizerCrafted?: () => void;
+  plannedTacticalMines?: PlannedTacticalMine[];
+  setPlannedTacticalMines?: React.Dispatch<React.SetStateAction<PlannedTacticalMine[]>>;
   onStartNight: () => void;
   language: Language;
 }
@@ -118,26 +135,50 @@ export const DaytimeHub: React.FC<DaytimeHubProps> = ({
   setAvailableDaylightHours,
   hasUsedDayHours = false,
   setHasUsedDayHours,
+  bossSystemUnlocked = false,
+  bossTokens = 0,
+  unlockedBossPerks = [],
+  onUnlockBossPerk,
+  onAssignSurvivorWeapon,
+  hasAcidNeutralizer = false,
+  night4NoteDiscovered = false,
+  onAcidNeutralizerCrafted,
+  plannedTacticalMines = [],
+  setPlannedTacticalMines,
   onStartNight,
   language
 }) => {
-  // Navigation Tabs: 'HOURS' | 'ARMORY' | 'CRAFTING' | 'SURVIVORS'
-  const [activeTab, setActiveTab] = useState<'HOURS' | 'ARMORY' | 'CRAFTING' | 'SURVIVORS'>('HOURS');
+  const [isMinePlannerOpen, setIsMinePlannerOpen] = useState(false);
+  const hasMineMastery = unlockedBossPerks.includes('mine_mastery');
+  // Navigation Tabs: 'HOURS' | 'ARMORY' | 'CRAFTING' | 'SURVIVORS' | 'BOSS_UPGRADES'
+  const [activeTab, setActiveTab] = useState<'HOURS' | 'ARMORY' | 'CRAFTING' | 'SURVIVORS' | 'BOSS_UPGRADES'>('HOURS');
 
   // 12 daylight hours to distribute
   // 1. Repair Barricade
   // 2. Scavenge Supplies & Parts (Unified location: 1 hour = 3 parts/materials)
-  // 3. Search Weapons Warehouse (Requires exactly 5 hours per weapon! 1st = Shotgun, 2nd = Uzi)
+  // 3. Search Weapons Warehouse (Requires exactly 5 hours per weapon! 1st = Shotgun, 2nd = MP40)
   // 4. Search Survivors (Requires 10 hours in the same day)
-  const [repairHours, setRepairHours] = useState<number>(2);
-  const [scavengeHours, setScavengeHours] = useState<number>(5);
-  const [weaponHours, setWeaponHours] = useState<number>(5);
+  const [repairHours, setRepairHours] = useState<number>(0);
+  const [scavengeHours, setScavengeHours] = useState<number>(0);
+  const [weaponHours, setWeaponHours] = useState<number>(0);
   const [survivorHours, setSurvivorHours] = useState<number>(0);
 
   // Execution state & report
   const [hasExecutedToday, setHasExecutedToday] = useState<boolean>(false);
   const [showReportModal, setShowReportModal] = useState<boolean>(false);
   const [executionReport, setExecutionReport] = useState<ExecutionReport | null>(null);
+  const [showSprayerCutscene, setShowSprayerCutscene] = useState<boolean>(false);
+
+  // Reset hour allocations to 0 for each new daytime period so player deliberately chooses where to spend hours
+  useEffect(() => {
+    if (!hasUsedDayHours) {
+      setRepairHours(0);
+      setScavengeHours(0);
+      setWeaponHours(0);
+      setSurvivorHours(0);
+      setHasExecutedToday(false);
+    }
+  }, [hasUsedDayHours, availableDaylightHours]);
 
   const maxPool = hasUsedDayHours ? 0 : availableDaylightHours;
   const totalAllocated = hasUsedDayHours ? 0 : (repairHours + scavengeHours + weaponHours + survivorHours);
@@ -220,6 +261,9 @@ export const DaytimeHub: React.FC<DaytimeHubProps> = ({
       gatheredAmmo.smg = scavengeHours * 12;
       gatheredAmmo.shell = Math.floor(scavengeHours * 5);
       gatheredAmmo.rifle = Math.floor(scavengeHours * 8);
+      gatheredAmmo.magnum = Math.floor(scavengeHours * 4);
+      gatheredAmmo.awm = Math.floor(scavengeHours * 3);
+      gatheredAmmo.gas = scavengeHours * 10;
 
       setResources(prev => ({
         food: prev.food + (gatheredResources.food || 0),
@@ -237,50 +281,62 @@ export const DaytimeHub: React.FC<DaytimeHubProps> = ({
         nails: (prev.nails || 0) + (gatheredAmmo.nails || 0),
         smg: (prev.smg || 0) + (gatheredAmmo.smg || 0),
         shell: (prev.shell || 0) + (gatheredAmmo.shell || 0),
-        rifle: (prev.rifle || 0) + (gatheredAmmo.rifle || 0)
+        rifle: (prev.rifle || 0) + (gatheredAmmo.rifle || 0),
+        magnum: (prev.magnum || 0) + (gatheredAmmo.magnum || 0),
+        awm: (prev.awm || 0) + (gatheredAmmo.awm || 0),
+        gas: (prev.gas || 0) + (gatheredAmmo.gas || 0)
       }));
     }
 
-    // 3. Search Weapons Warehouse (Requires exactly 5 hours per weapon! 5h = 1 weapon, 10h = 2 weapons)
-    // "واصلح مشكلة ان لاعب لا يحصل على سلاح جديد اجعله يحصل على سلاح جديد كل مابحث عن سلاح عنده صرف خمس ساعات واذا صرف عشر ساعات سيحصل على سلاحيين جديدين"
+    // 3. Search Weapons Warehouse (5 hours per search, 3-tier random progression)
+    // - 1st 5h & 2nd 5h (5h, 10h): Random unowned from ['magnum', 'shotgun', 'mp40']
+    // - 3rd 5h (15h cumulative): Random unowned ONLY from ['pkc', 'flamethrower']
+    // - 4th+ 5h (20h+ cumulative): Random unowned from 'awm' + any remaining unowned weapons
     const unlockedWeaponsList: Weapon[] = [];
     if (weaponHours >= 5) {
       const weaponsToFind = Math.floor(weaponHours / 5);
-      // Working copy of allWeapons state to track unlocks sequentially across loop iterations
       const updatedWeapons = { ...allWeapons };
-
-      // Guaranteed progression order for available weapons:
-      // 1st search: Shotgun
-      // 2nd search: MP40 SMG (30 rounds, fast balanced fire)
-      // 3rd search: PKC (80 rounds, 90s survivor reload)
-      // 4th search: Plasma Rifle
-      const searchOrder: WeaponId[] = [
-        'shotgun',
-        'mp40',
-        'pkc',
-        'plasma_rifle'
-      ];
+      const WAREHOUSE_IDS: WeaponId[] = ['magnum', 'shotgun', 'mp40', 'pkc', 'flamethrower', 'awm'];
+      const TIER1_IDS: WeaponId[] = ['magnum', 'shotgun', 'mp40'];
+      const TIER2_IDS: WeaponId[] = ['pkc', 'flamethrower'];
 
       for (let w = 0; w < weaponsToFind; w++) {
-        // Find next locked weapon in order, or any other locked weapon
-        const targetId = searchOrder.find(id => updatedWeapons[id] && !updatedWeapons[id].unlocked)
-          || (Object.keys(updatedWeapons) as WeaponId[]).find(id => !updatedWeapons[id].unlocked)
-          || null;
+        const unlockedCount = WAREHOUSE_IDS.filter(id => updatedWeapons[id]?.unlocked).length;
+        const tier1Locked = TIER1_IDS.filter(id => updatedWeapons[id] && !updatedWeapons[id].unlocked);
+        const tier2Locked = TIER2_IDS.filter(id => updatedWeapons[id] && !updatedWeapons[id].unlocked);
+        const allLocked = WAREHOUSE_IDS.filter(id => updatedWeapons[id] && !updatedWeapons[id].unlocked);
+
+        let pool: WeaponId[] = [];
+        if (unlockedCount < 2 && tier1Locked.length > 0) {
+          pool = tier1Locked;
+        } else if (unlockedCount === 2 && tier2Locked.length > 0) {
+          pool = tier2Locked;
+        } else {
+          pool = allLocked;
+        }
+
+        const targetId = pool.length > 0
+          ? pool[Math.floor(Math.random() * pool.length)]
+          : (Object.keys(updatedWeapons) as WeaponId[]).find(id => !updatedWeapons[id].unlocked) || null;
 
         if (targetId && updatedWeapons[targetId]) {
           const unlockedW: Weapon = { ...updatedWeapons[targetId], unlocked: true };
           updatedWeapons[targetId] = unlockedW;
           unlockedWeaponsList.push(unlockedW);
 
-          // Give ammo for found weapon
+          // Grant dedicated starter ammo for discovered weapon
           if (targetId === 'shotgun') {
-            setAmmoStock(prev => ({ ...prev, shell: prev.shell + 60 }));
+            setAmmoStock(prev => ({ ...prev, shell: (prev.shell || 0) + 60 }));
           } else if (targetId === 'mp40') {
-            setAmmoStock(prev => ({ ...prev, smg: prev.smg + 90 }));
+            setAmmoStock(prev => ({ ...prev, smg: (prev.smg || 0) + 90 }));
           } else if (targetId === 'pkc') {
-            setAmmoStock(prev => ({ ...prev, rifle: prev.rifle + 160 }));
-          } else if (targetId === 'plasma_rifle') {
-            setResources(prev => ({ ...prev, battery: (prev.battery || 0) + 2 }));
+            setAmmoStock(prev => ({ ...prev, rifle: (prev.rifle || 0) + 120 }));
+          } else if (targetId === 'awm') {
+            setAmmoStock(prev => ({ ...prev, awm: (prev.awm || 0) + 30 }));
+          } else if (targetId === 'magnum') {
+            setAmmoStock(prev => ({ ...prev, magnum: (prev.magnum || 0) + 35 }));
+          } else if (targetId === 'flamethrower') {
+            setAmmoStock(prev => ({ ...prev, gas: (prev.gas || 0) + 60 }));
           }
 
           if (!secondaryWeapon && unlockedWeaponsList.length === 1) {
@@ -304,13 +360,8 @@ export const DaytimeHub: React.FC<DaytimeHubProps> = ({
         rescuedSurvivor = { ...nextUnrecruited, isRecruited: true };
         setSurvivors(prev => prev.map(s => s.id === nextUnrecruited.id ? { ...s, isRecruited: true } : s));
 
-        // Unlock their weapon if not already unlocked
-        if (allWeapons[nextUnrecruited.weaponId] && !allWeapons[nextUnrecruited.weaponId].unlocked) {
-          setAllWeapons(prev => ({
-            ...prev,
-            [nextUnrecruited.weaponId]: { ...prev[nextUnrecruited.weaponId], unlocked: true }
-          }));
-        }
+        // The recruited survivor uses their weapon independently to defend the store.
+        // The player must spend 5 hours in the weapons warehouse to unlock weapons for personal loadout.
 
         // Auto-select their ability if no ability currently equipped
         if (!equippedAbilityId) {
@@ -370,13 +421,19 @@ export const DaytimeHub: React.FC<DaytimeHubProps> = ({
     } else if (recipe.id === 'electric_grid') {
       setBarricade(prev => ({ ...prev, hasElectricGrid: true }));
     } else if (recipe.id === 'craft_nails') {
-      setAmmoStock(prev => ({ ...prev, nails: prev.nails + 60 }));
+      setAmmoStock(prev => ({ ...prev, nails: (prev.nails || 0) + 60 }));
     } else if (recipe.id === 'craft_smg') {
-      setAmmoStock(prev => ({ ...prev, smg: prev.smg + 60 }));
+      setAmmoStock(prev => ({ ...prev, smg: (prev.smg || 0) + 60 }));
     } else if (recipe.id === 'craft_shells') {
-      setAmmoStock(prev => ({ ...prev, shell: prev.shell + 60 }));
+      setAmmoStock(prev => ({ ...prev, shell: (prev.shell || 0) + 60 }));
     } else if (recipe.id === 'craft_rifle') {
-      setAmmoStock(prev => ({ ...prev, rifle: prev.rifle + 60 }));
+      setAmmoStock(prev => ({ ...prev, rifle: (prev.rifle || 0) + 60 }));
+    } else if (recipe.id === 'craft_magnum') {
+      setAmmoStock(prev => ({ ...prev, magnum: (prev.magnum || 0) + 35 }));
+    } else if (recipe.id === 'craft_awm') {
+      setAmmoStock(prev => ({ ...prev, awm: (prev.awm || 0) + 30 }));
+    } else if (recipe.id === 'craft_gas' || recipe.id === 'craft_flame_fuel') {
+      setAmmoStock(prev => ({ ...prev, gas: (prev.gas || 0) + 60 }));
     } else if (recipe.id === 'landmine' || recipe.id === 'floor_trap') {
       setMineCount(prev => prev + 2);
     }
@@ -443,13 +500,76 @@ export const DaytimeHub: React.FC<DaytimeHubProps> = ({
 
         {/* Start Night Action Button (Always prominent) */}
         <button
-          onClick={onStartNight}
+          onClick={() => {
+            if (hasMineMastery && plannedTacticalMines.length === 0) {
+              setIsMinePlannerOpen(true);
+            } else {
+              onStartNight();
+            }
+          }}
           className="w-full sm:w-auto px-6 py-3 bg-red-600 hover:bg-red-500 text-white font-bold text-sm rounded-xl shadow-lg shadow-red-950/60 flex items-center justify-center gap-2 transition-all transform hover:-translate-y-0.5 active:translate-y-0"
         >
           <Flame className="w-4 h-4 text-amber-300" />
           <span>{language === 'ar' ? 'بدء ليلة الدفاع عن السوبرماركت' : 'Start Night Defense'}</span>
         </button>
       </div>
+
+      {/* Tactical Mines Pre-Night Quick Bar (shown automatically once Mine Mastery perk is unlocked) */}
+      {hasMineMastery && (
+        <div className="bg-slate-900/95 border border-amber-500/50 rounded-xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center gap-2.5 text-xs">
+            <span className="font-extrabold text-amber-300 flex items-center gap-1.5">
+              <span>💣</span>
+              <span>
+                {language === 'ar'
+                  ? `الألغام التكتيكية المجانية (${plannedTacticalMines.length}/2):`
+                  : `Free Night Mines (${plannedTacticalMines.length}/2):`}
+              </span>
+            </span>
+            {plannedTacticalMines.length === 0 ? (
+              <span className="text-rose-300 font-medium">
+                {language === 'ar'
+                  ? 'لم تضع ألغامك على الخريطة بعد'
+                  : 'Not positioned on the map yet'}
+              </span>
+            ) : (
+              <div className="flex items-center gap-1.5 flex-wrap">
+                {plannedTacticalMines.map((m, idx) => (
+                  <span
+                    key={m.id}
+                    className={`px-2 py-0.5 rounded-md border text-[11px] font-bold ${
+                      m.kind === 'explosive'
+                        ? 'bg-red-500/15 border-red-500/50 text-red-300'
+                        : 'bg-black/70 border-yellow-400/70 text-yellow-300'
+                    }`}
+                  >
+                    #{idx + 1}{' '}
+                    {m.kind === 'explosive'
+                      ? (language === 'ar' ? 'متفجر' : 'Explosive')
+                      : (language === 'ar' ? 'صمغ (6ث)' : 'Glue (6s)')}
+                  </span>
+                ))}
+                <span className="text-[11px] text-emerald-300/90">
+                  {language === 'ar' ? '· جاهزة في مواقعها لبدء اللعب فوراً' : '· Ready at previous spots'}
+                </span>
+              </div>
+            )}
+          </div>
+
+          <button
+            type="button"
+            onClick={() => setIsMinePlannerOpen(true)}
+            className="px-3.5 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs flex items-center gap-1.5 shadow-sm transition-all"
+          >
+            <MapPin className="w-3.5 h-3.5" />
+            <span>
+              {plannedTacticalMines.length > 0
+                ? (language === 'ar' ? 'تغيير مواقع الألغام على الخريطة' : 'Reposition Mines on Map')
+                : (language === 'ar' ? 'فتح خريطة وضع الألغام (2 مجاناً)' : 'Open Mine Map Planner')}
+            </span>
+          </button>
+        </div>
+      )}
 
       {/* Stockpile Bar */}
       <div className="bg-slate-900/90 border border-slate-700/80 rounded-xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 text-xs">
@@ -499,6 +619,15 @@ export const DaytimeHub: React.FC<DaytimeHubProps> = ({
 
         {/* Consumables */}
         <div className="flex items-center gap-3 border-t sm:border-t-0 sm:border-s border-slate-700 sm:ps-3">
+          {bossSystemUnlocked && (
+            <span
+              className="flex items-center gap-1 px-2 py-0.5 rounded bg-amber-500/15 border border-amber-500/50 text-amber-300 font-bold"
+              title={language === 'ar' ? 'توكنات الزعماء المتاحة' : 'Boss Tokens Available'}
+            >
+              <span>🪙</span>
+              <span>{bossTokens}</span>
+            </span>
+          )}
           <span className="text-orange-400 font-bold" title="Molotovs">🔥 {molotovCount}</span>
           <span className="text-red-400 font-bold" title="Pipe Bombs">💣 {pipeBombCount}</span>
           <span className="text-amber-400 font-bold" title="Landmines / Traps">💥 {mineCount}</span>
@@ -507,7 +636,7 @@ export const DaytimeHub: React.FC<DaytimeHubProps> = ({
       </div>
 
       {/* Modern Navigation Tabs */}
-      <div className="flex items-center gap-2 border-b border-slate-800 pb-2">
+      <div className="flex flex-wrap items-center gap-2 border-b border-slate-800 pb-2">
         <button
           onClick={() => setActiveTab('HOURS')}
           className={`flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-bold transition-all ${
@@ -555,40 +684,34 @@ export const DaytimeHub: React.FC<DaytimeHubProps> = ({
           <Users className="w-4 h-4" />
           <span>{language === 'ar' ? 'فريق الناجين واحتياجاتهم' : 'Survivors Team'}</span>
         </button>
+
+        <button
+          onClick={() => setActiveTab('BOSS_UPGRADES')}
+          className={`flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-bold transition-all ${
+            activeTab === 'BOSS_UPGRADES'
+              ? 'bg-gradient-to-r from-amber-500 to-yellow-400 text-slate-950 shadow-md'
+              : bossSystemUnlocked
+              ? 'text-amber-300 bg-amber-500/10 border border-amber-500/40 hover:bg-amber-500/20'
+              : 'text-slate-500 hover:text-slate-300 hover:bg-slate-800/70'
+          }`}
+        >
+          {bossSystemUnlocked ? <Trophy className="w-4 h-4" /> : <Lock className="w-4 h-4" />}
+          <span>{language === 'ar' ? 'ترقيات الزعماء' : 'Boss Upgrades'}</span>
+          {bossSystemUnlocked && (
+            <span className={`px-1.5 py-0.5 rounded text-[10px] font-mono font-black ${
+              activeTab === 'BOSS_UPGRADES'
+                ? 'bg-slate-950/20 text-slate-950'
+                : 'bg-amber-500/20 text-amber-300'
+            }`}>
+              🪙 {bossTokens}
+            </span>
+          )}
+        </button>
       </div>
 
       {/* TAB 1: HOURS ALLOCATION (SMOOTH, INTUITIVE, IMMEDIATE RESULTS) */}
       {activeTab === 'HOURS' && (
         <div className="flex flex-col gap-4">
-          {/* Day 4 Secret Contract Parchment (If Day 4) */}
-          {day === 4 && (
-            <div className="bg-gradient-to-r from-amber-950/80 via-yellow-950/40 to-slate-900 border-2 border-amber-500 rounded-2xl p-5 shadow-2xl relative overflow-hidden animate-pulse">
-              <div className="flex items-start gap-4">
-                <div className="w-12 h-12 rounded-xl bg-amber-500/20 border border-amber-400 flex items-center justify-center text-3xl shrink-0">
-                  📜
-                </div>
-                <div>
-                  <div className="flex items-center gap-2">
-                    <span className="bg-amber-500 text-slate-950 text-[10px] font-black uppercase px-2 py-0.5 rounded font-mono">
-                      {language === 'ar' ? 'عقد سري خاص' : 'SECRET CONTRACT'}
-                    </span>
-                    <span className="text-amber-400 text-xs font-bold font-mono">
-                      {language === 'ar' ? 'الليلة الرابعة ⚡' : 'Night 4 ⚡'}
-                    </span>
-                  </div>
-                  <h3 className="text-lg font-extrabold text-white mt-1">
-                    {language === 'ar' ? '📜 ورقة التحدي: سلاح بلازما الحارق!' : '📜 Challenge Contract: Incendiary Plasma Gun!'}
-                  </h3>
-                  <p className="text-xs text-amber-200/90 mt-1 leading-relaxed">
-                    {language === 'ar'
-                      ? '«اقتل في هذه الليلة عشرين زومبي (20) بطلقات رأس قاتلة (Headshot) وستحصل فوراً على سلاح بلازما الحارق! هذا السلاح يطلق شعاع بلازما مدمراً يقوم بحرق وإذابة الزومبي تدريجياً طالما سلطت الشعاع عليه.»'
-                      : '«Kill 20 zombies with headshots in this night and you will instantly unlock the Incendiary Plasma Gun! Fires a continuous laser beam that melts zombies on contact.»'}
-                  </p>
-                </div>
-              </div>
-            </div>
-          )}
-
           {/* Top 12-Hour Timeline Visualizer */}
           <div className="bg-slate-900 border border-slate-700/80 rounded-xl p-4">
             <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 mb-3">
@@ -762,25 +885,55 @@ export const DaytimeHub: React.FC<DaytimeHubProps> = ({
 
                 <p className="text-xs text-slate-400 mb-3 leading-relaxed">
                   {language === 'ar'
-                    ? 'يتطلب 5 ساعات بالضبط لكل سلاح ناري. المرة الأولى: شوزن، المرة الثانية: رشاش عوزي!'
-                    : 'Requires 5 hours per firearm. 1st search = Pump Shotgun, 2nd search = Micro Uzi!'}
+                    ? 'يتطلب 5 ساعات بالضبط لكل سلاح ناري من المستودع (شوزن، MP40، رشاش PKC، قناص الأوم AWM، مسدس ماغنوم، قاذف اللهب).'
+                    : 'Requires exactly 5 hours per warehouse firearm (Shotgun, MP40, PKC, AWM Sniper, Magnum Revolver, Flamethrower).'}
                 </p>
 
                 {/* Expected Return Box */}
                 <div className="bg-amber-950/40 border border-amber-800/50 rounded-lg p-2.5 text-xs text-amber-200 mb-3">
                   <div className="font-bold mb-1 flex items-center gap-1 text-amber-300">
                     <Sparkles className="w-3.5 h-3.5" />
-                    <span>{language === 'ar' ? 'السلاح المضمون:' : 'Guaranteed Weapon:'}</span>
+                    <span>{language === 'ar' ? 'السلاح المتوقع:' : 'Expected Weapon:'}</span>
                   </div>
-                  {weaponHours >= 5 ? (
-                    <span className="font-bold text-emerald-400 block">
-                      {weaponHours >= 10 
-                        ? (language === 'ar' ? '🎉 سلاحان: شوزن بامب + رشاش عوزي + ذخائر!' : '🎉 2 Weapons: Shotgun + Uzi + Ammo!')
-                        : (!allWeapons.shotgun.unlocked 
-                            ? (language === 'ar' ? '🎉 سلاح أول: بندقية صيد بامب شوزن + 21 خرطوش' : '🎉 1st: Pump Shotgun + 21 Shells')
-                            : (language === 'ar' ? '🎉 سلاح ثانٍ: رشاش ميكرو عوزي + 64 طلقة' : '🎉 2nd: Micro Uzi + 64 Rounds'))}
-                    </span>
-                  ) : (
+                  {weaponHours >= 5 ? (() => {
+                    const WAREHOUSE_IDS: WeaponId[] = ['magnum', 'shotgun', 'mp40', 'pkc', 'flamethrower', 'awm'];
+                    const TIER1_IDS: WeaponId[] = ['magnum', 'shotgun', 'mp40'];
+                    const TIER2_IDS: WeaponId[] = ['pkc', 'flamethrower'];
+                    const currentUnlocked = WAREHOUSE_IDS.filter(id => allWeapons[id]?.unlocked).length;
+                    const totalLocked = WAREHOUSE_IDS.filter(id => allWeapons[id] && !allWeapons[id].unlocked).length;
+                    if (totalLocked === 0) {
+                      return (
+                        <span className="font-bold text-emerald-400 block">
+                          {language === 'ar' ? '✅ تم العثور على جميع أسلحة المستودع!' : '✅ All warehouse weapons already unlocked!'}
+                        </span>
+                      );
+                    }
+                    const count = Math.min(totalLocked, Math.floor(weaponHours / 5));
+                    const labels: string[] = [];
+                    for (let i = 0; i < count; i++) {
+                      const simIdx = currentUnlocked + i;
+                      const t1Names = TIER1_IDS.filter(id => !allWeapons[id]?.unlocked).map(id => language === 'ar' ? allWeapons[id].nameAr : allWeapons[id].name);
+                      const t2Names = TIER2_IDS.filter(id => !allWeapons[id]?.unlocked).map(id => language === 'ar' ? allWeapons[id].nameAr : allWeapons[id].name);
+                      if (simIdx < 2 && t1Names.length > 0) {
+                        labels.push(language === 'ar'
+                          ? `عشوائي من (${t1Names.join(' / ')})`
+                          : `Random (${t1Names.join(' / ')})`);
+                      } else if (simIdx === 2 && t2Names.length > 0) {
+                        labels.push(language === 'ar'
+                          ? `عشوائي (15س): (${t2Names.join(' أو ')})`
+                          : `Random (15h): (${t2Names.join(' or ')})`);
+                      } else {
+                        labels.push(language === 'ar'
+                          ? 'عشوائي (قناص الأوم AWM أو باقي الأسلحة)'
+                          : 'Random (AWM Sniper or remaining)');
+                      }
+                    }
+                    return (
+                      <span className="font-bold text-emerald-400 block">
+                        {language === 'ar' ? `🎲 ${labels.join(' + ')} + ذخيرة` : `🎲 ${labels.join(' + ')} + Ammo`}
+                      </span>
+                    );
+                  })() : (
                     <span className="text-amber-400/80 block">
                       {language === 'ar' ? '⚠️ يحتاج 5 ساعات على الأقل للحصول على سلاح' : '⚠️ Requires 5h minimum for a weapon'}
                     </span>
@@ -946,6 +1099,119 @@ export const DaytimeHub: React.FC<DaytimeHubProps> = ({
             </div>
           </div>
 
+          {/* SPECIAL NIGHT 4 BLUEPRINT PROJECT: 12-HOUR ANTI-ACID NEUTRALIZER SPRAYER */}
+          {(day >= 5 || night4NoteDiscovered) && (
+            <div className={`rounded-xl p-4 border-2 transition-all ${
+              hasAcidNeutralizer
+                ? 'bg-emerald-950/25 border-emerald-500/60'
+                : 'bg-gradient-to-br from-slate-900 via-emerald-950/20 to-amber-950/20 border-emerald-500/80 shadow-lg shadow-emerald-950/30'
+            }`}>
+              <div className="flex flex-col md:flex-row items-center gap-4">
+                <div className="w-28 h-24 rounded-xl bg-slate-950/80 border border-emerald-500/40 flex items-center justify-center p-2 shrink-0">
+                  <img
+                    src="/assets/sprites/acid_neutralizer_sprayer.png"
+                    alt="Anti-Acid Neutralizer Sprayer"
+                    style={{ imageRendering: 'pixelated' }}
+                    className="w-full h-full object-contain select-none"
+                  />
+                </div>
+
+                <div className="flex-1 space-y-2 text-center md:text-start">
+                  <div className="flex flex-wrap items-center justify-center md:justify-start gap-2">
+                    <span className="text-[11px] font-mono uppercase px-2 py-0.5 rounded bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 font-bold">
+                      {language === 'ar' ? 'مخطط ورقة الليلة الرابعة · 12 ساعة' : 'NIGHT 4 NOTE BLUEPRINT · 12 HOURS'}
+                    </span>
+                    {hasAcidNeutralizer ? (
+                      <span className="text-[11px] font-bold px-2.5 py-0.5 rounded bg-emerald-500 text-slate-950 flex items-center gap-1">
+                        <CheckCircle2 className="w-3.5 h-3.5" />
+                        <span>{language === 'ar' ? 'مُثبَّت فوق الحصن' : 'Mounted On Fort'}</span>
+                      </span>
+                    ) : (
+                      <span className="text-[11px] font-bold px-2.5 py-0.5 rounded bg-amber-500/20 border border-amber-500/50 text-amber-300">
+                        {language === 'ar' ? '⏱️ يتطلب 12 ساعة كاملة' : '⏱️ Requires 12 Full Hours'}
+                      </span>
+                    )}
+                  </div>
+
+                  <h4 className="text-base font-extrabold text-white">
+                    {language === 'ar'
+                      ? 'جهاز الرذاذ المعادِل والمضاد للحامض'
+                      : 'Anti-Acid Neutralizer Sprayer'}
+                  </h4>
+
+                  <p className="text-xs text-slate-300 leading-relaxed">
+                    {hasAcidNeutralizer
+                      ? (language === 'ar'
+                        ? 'الجهاز جاهز ومُثبَّت فوق الحصن! يطلق رذاذاً تلقائياً لاعتراض وتحييد مقذوف حامض واحد عند قدومه، ثم يحتاج 4 ثوانٍ لإعادة الشحن.'
+                        : 'Mounted on your fort! Automatically fires neutralizing mist to destroy 1 incoming acid projectile, then recharges for 4 seconds.')
+                      : (language === 'ar'
+                        ? 'اجمع الأدوات الخمس من السوبرماركت واربطها معاً على طاولة العمل (يستغرق 12 ساعة كاملة من الصباح حتى ظهور القمر):'
+                        : 'Gather all 5 parts from the supermarket and assemble them on the workbench (takes 12 full hours from sun to moon):')}
+                  </p>
+
+                  {!hasAcidNeutralizer && (
+                    <div className="flex flex-wrap items-center justify-center md:justify-start gap-1.5 pt-0.5">
+                      {[
+                        'عبوة ضغط / أسطوانة',
+                        'أنابيب وخراطيم',
+                        'صمامات وحنفيات',
+                        'رأس رش / فوهة ومكونات محرك أو مثقاب',
+                        'قاعدة خشبية وصفيحة معدنية'
+                      ].map((part, i) => (
+                        <span
+                          key={i}
+                          className="text-[11px] px-2 py-0.5 rounded bg-slate-950/80 border border-slate-700 text-amber-200 font-medium"
+                        >
+                          • {part}
+                        </span>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                {!hasAcidNeutralizer && (
+                  <div className="w-full md:w-auto shrink-0 flex flex-col items-center gap-1.5">
+                    <button
+                      type="button"
+                      disabled={hasUsedDayHours || availableDaylightHours < 12}
+                      onClick={() => {
+                        if (hasUsedDayHours || availableDaylightHours < 12) return;
+                        audio.playCashRegister();
+                        setRepairHours(0);
+                        setScavengeHours(0);
+                        setWeaponHours(0);
+                        setSurvivorHours(0);
+                        setHasExecutedToday(true);
+                        if (setHasUsedDayHours) setHasUsedDayHours(true);
+                        if (setAvailableDaylightHours) setAvailableDaylightHours(0);
+                        setShowSprayerCutscene(true);
+                      }}
+                      className={`w-full md:w-auto px-5 py-3 rounded-xl font-extrabold text-xs sm:text-sm flex items-center justify-center gap-2 transition-all shadow-lg ${
+                        hasUsedDayHours || availableDaylightHours < 12
+                          ? 'bg-slate-800 text-slate-500 border border-slate-700 cursor-not-allowed shadow-none'
+                          : 'bg-emerald-500 hover:bg-emerald-400 text-slate-950 shadow-emerald-950/50 cursor-pointer active:scale-95'
+                      }`}
+                    >
+                      <Hammer className="w-4 h-4" />
+                      <span>
+                        {language === 'ar'
+                          ? 'بحث وتركيب الجهاز (12 ساعة)'
+                          : 'Search & Build Device (12h)'}
+                      </span>
+                    </button>
+                    {(hasUsedDayHours || availableDaylightHours < 12) && (
+                      <span className="text-[10px] text-amber-400 text-center">
+                        {language === 'ar'
+                          ? 'استُنفدت ساعات اليوم (أكمل الليلة القادمة لتتوفر 12 ساعة)'
+                          : 'Today\'s 12h used (survive tonight for fresh 12h)'}
+                      </span>
+                    )}
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
+
           {/* ACTIVE SURVIVOR ULTIMATE ABILITY SELECTOR CARD */}
           <div className="bg-slate-900 border border-slate-700 rounded-xl p-4">
             <div className="flex items-center justify-between mb-3 border-b border-slate-800 pb-2">
@@ -1096,7 +1362,30 @@ export const DaytimeHub: React.FC<DaytimeHubProps> = ({
               {executionReport.foundWeapons && executionReport.foundWeapons.length > 0 ? (
                 executionReport.foundWeapons.map((wpn, idx) => (
                   <div key={wpn.id} className="bg-gradient-to-r from-amber-950/60 to-slate-900 border-2 border-amber-500 rounded-xl p-3 sm:p-4 flex items-center gap-3 sm:gap-4 shadow-lg shadow-amber-950/40">
-                    <div className="text-2xl sm:text-3xl">🔫</div>
+                    {(wpn.id === 'pkc' || wpn.id === 'mp40' || wpn.id === 'nail_gun' || wpn.id === 'shotgun' || wpn.id === 'awm' || wpn.id === 'magnum' || wpn.id === 'flamethrower') ? (
+                      <img
+                        src={
+                          wpn.id === 'pkc'
+                            ? '/assets/sprites/pkc.png'
+                            : wpn.id === 'mp40'
+                            ? '/assets/sprites/mp40.png'
+                            : wpn.id === 'shotgun'
+                            ? '/assets/sprites/shotgun.png'
+                            : wpn.id === 'awm'
+                            ? '/assets/sprites/awm.png'
+                            : wpn.id === 'magnum'
+                            ? '/assets/sprites/magnum.png'
+                            : wpn.id === 'flamethrower'
+                            ? '/assets/sprites/flamethrower.png'
+                            : '/assets/sprites/nail_gun.png'
+                        }
+                        alt={wpn.name}
+                        style={{ imageRendering: 'pixelated' }}
+                        className="w-24 sm:w-28 h-10 object-contain shrink-0 select-none"
+                      />
+                    ) : (
+                      <div className="text-2xl sm:text-3xl">🔫</div>
+                    )}
                     <div className="flex-1">
                       <span className="text-[10px] sm:text-[11px] font-mono text-amber-400 uppercase font-bold block">
                         {language === 'ar' 
@@ -1114,7 +1403,30 @@ export const DaytimeHub: React.FC<DaytimeHubProps> = ({
                 ))
               ) : executionReport.foundWeapon ? (
                 <div className="bg-gradient-to-r from-amber-950/60 to-slate-900 border-2 border-amber-500 rounded-xl p-3 sm:p-4 flex items-center gap-3 sm:gap-4 shadow-lg shadow-amber-950/40">
-                  <div className="text-2xl sm:text-3xl">🔫</div>
+                  {(executionReport.foundWeapon.id === 'pkc' || executionReport.foundWeapon.id === 'mp40' || executionReport.foundWeapon.id === 'nail_gun' || executionReport.foundWeapon.id === 'shotgun' || executionReport.foundWeapon.id === 'awm' || executionReport.foundWeapon.id === 'magnum' || executionReport.foundWeapon.id === 'flamethrower') ? (
+                    <img
+                      src={
+                        executionReport.foundWeapon.id === 'pkc'
+                          ? '/assets/sprites/pkc.png'
+                          : executionReport.foundWeapon.id === 'mp40'
+                          ? '/assets/sprites/mp40.png'
+                          : executionReport.foundWeapon.id === 'shotgun'
+                          ? '/assets/sprites/shotgun.png'
+                          : executionReport.foundWeapon.id === 'awm'
+                          ? '/assets/sprites/awm.png'
+                          : executionReport.foundWeapon.id === 'magnum'
+                          ? '/assets/sprites/magnum.png'
+                          : executionReport.foundWeapon.id === 'flamethrower'
+                          ? '/assets/sprites/flamethrower.png'
+                          : '/assets/sprites/nail_gun.png'
+                      }
+                      alt={executionReport.foundWeapon.name}
+                      style={{ imageRendering: 'pixelated' }}
+                      className="w-24 sm:w-28 h-10 object-contain shrink-0 select-none"
+                    />
+                  ) : (
+                    <div className="text-2xl sm:text-3xl">🔫</div>
+                  )}
                   <div>
                     <span className="text-[10px] sm:text-[11px] font-mono text-amber-400 uppercase font-bold block">
                       {language === 'ar' ? '🎉 سلاح ناري جديد تم العثور عليه!' : '🎉 NEW WEAPON DISCOVERED!'}
@@ -1132,7 +1444,25 @@ export const DaytimeHub: React.FC<DaytimeHubProps> = ({
               {/* NEW SURVIVOR HIGHLIGHT CARD (IF FOUND!) */}
               {executionReport.foundSurvivor && (
                 <div className="bg-gradient-to-r from-emerald-950/60 to-slate-900 border-2 border-emerald-500 rounded-xl p-3 sm:p-4 flex items-center gap-3 sm:gap-4 shadow-lg shadow-emerald-950/40">
-                  <div className="text-2xl sm:text-3xl">👥</div>
+                  {executionReport.foundSurvivor.id === 'layla' ? (
+                    <img
+                      src="/assets/sprites/shahd_pharmacist.png"
+                      alt={executionReport.foundSurvivor.name}
+                      referrerPolicy="no-referrer"
+                      style={{ imageRendering: 'pixelated' }}
+                      className="w-12 h-16 object-contain shrink-0 drop-shadow"
+                    />
+                  ) : executionReport.foundSurvivor.id === 'omar' ? (
+                    <img
+                      src="/assets/sprites/baraq_security.png"
+                      alt={executionReport.foundSurvivor.name}
+                      referrerPolicy="no-referrer"
+                      style={{ imageRendering: 'pixelated' }}
+                      className="w-12 h-16 object-contain shrink-0 drop-shadow"
+                    />
+                  ) : (
+                    <div className="text-2xl sm:text-3xl">👥</div>
+                  )}
                   <div>
                     <span className="text-[10px] sm:text-[11px] font-mono text-emerald-400 uppercase font-bold block">
                       {language === 'ar' ? '🎉 تم إنقاذ ناجٍ جديد!' : '🎉 NEW SURVIVOR RESCUED!'}
@@ -1172,13 +1502,16 @@ export const DaytimeHub: React.FC<DaytimeHubProps> = ({
               </div>
 
               {/* Ammo Added */}
-              <div className="bg-slate-800/60 p-2.5 rounded-xl border border-slate-700/60 flex items-center justify-between text-xs font-mono">
+              <div className="bg-slate-800/60 p-2.5 rounded-xl border border-slate-700/60 flex flex-wrap items-center justify-between gap-2 text-xs font-mono">
                 <span className="text-slate-400 text-[11px]">{language === 'ar' ? 'ذخيرة أضيفت للمخزن:' : 'Ammo added:'}</span>
-                <div className="flex items-center gap-2 sm:gap-3 text-slate-200 text-[11px]">
+                <div className="flex flex-wrap items-center gap-2 sm:gap-3 text-slate-200 text-[11px]">
                   <span>{language === 'ar' ? 'مسامير' : 'Nails'}: +{executionReport.foundAmmo.nails || 0}</span>
                   <span>SMG: +{executionReport.foundAmmo.smg || 0}</span>
                   <span>{language === 'ar' ? 'شوزن' : 'Shells'}: +{executionReport.foundAmmo.shell || 0}</span>
-                  <span>{language === 'ar' ? 'بنادق' : 'Rifle'}: +{executionReport.foundAmmo.rifle || 0}</span>
+                  <span>PKC: +{executionReport.foundAmmo.rifle || 0}</span>
+                  <span>{language === 'ar' ? 'ماغنوم' : 'Magnum'}: +{executionReport.foundAmmo.magnum || 0}</span>
+                  <span>AWM: +{executionReport.foundAmmo.awm || 0}</span>
+                  <span>{language === 'ar' ? 'قنينة غاز' : 'Gas'}: +{executionReport.foundAmmo.gas || 0}</span>
                 </div>
               </div>
             </div>
@@ -1224,11 +1557,14 @@ export const DaytimeHub: React.FC<DaytimeHubProps> = ({
             </div>
 
             {/* Ammo Stocks */}
-            <div className="flex items-center gap-3 bg-slate-800 px-3 py-1.5 rounded-lg border border-slate-700 text-xs font-mono">
+            <div className="flex flex-wrap items-center gap-2.5 sm:gap-3 bg-slate-800 px-3 py-1.5 rounded-lg border border-slate-700 text-xs font-mono">
               <span className="text-slate-400">{language === 'ar' ? 'مسامير' : 'Nails'}: <b className="text-slate-200">{ammoStock.nails ?? 0}</b></span>
               <span className="text-slate-400">SMG: <b className="text-slate-200">{ammoStock.smg ?? 0}</b></span>
               <span className="text-slate-400">{language === 'ar' ? 'شوزن' : 'Shells'}: <b className="text-slate-200">{ammoStock.shell ?? 0}</b></span>
-              <span className="text-slate-400">{language === 'ar' ? 'بنادق' : 'Rifle'}: <b className="text-slate-200">{ammoStock.rifle ?? 0}</b></span>
+              <span className="text-slate-400">PKC: <b className="text-slate-200">{ammoStock.rifle ?? 0}</b></span>
+              <span className="text-slate-400">{language === 'ar' ? 'ماغنوم' : 'Magnum'}: <b className="text-amber-300">{ammoStock.magnum ?? 0}</b></span>
+              <span className="text-slate-400">AWM: <b className="text-emerald-300">{ammoStock.awm ?? 0}</b></span>
+              <span className="text-slate-400">{language === 'ar' ? 'قنينة غاز' : 'Gas'}: <b className="text-orange-300">{ammoStock.gas ?? 0}</b></span>
             </div>
           </div>
 
@@ -1236,6 +1572,7 @@ export const DaytimeHub: React.FC<DaytimeHubProps> = ({
             {Object.values(allWeapons).map(w => {
               const isPrimary = activeWeapon.id === w.id;
               const isSecondary = secondaryWeapon?.id === w.id;
+              const holderSurvivor = survivors.find(sv => sv.isRecruited && !sv.isDead && sv.equippedWeaponId === w.id);
 
               return (
                 <div
@@ -1259,6 +1596,31 @@ export const DaytimeHub: React.FC<DaytimeHubProps> = ({
                         {w.category}
                       </span>
                     </div>
+
+                    {(w.id === 'pkc' || w.id === 'mp40' || w.id === 'nail_gun' || w.id === 'shotgun' || w.id === 'awm' || w.id === 'magnum' || w.id === 'flamethrower') && (
+                      <div className="my-2 px-3 py-2 rounded-lg bg-slate-950/70 border border-slate-800/90 flex items-center justify-center">
+                        <img
+                          src={
+                            w.id === 'pkc'
+                              ? '/assets/sprites/pkc.png'
+                              : w.id === 'mp40'
+                              ? '/assets/sprites/mp40.png'
+                              : w.id === 'shotgun'
+                              ? '/assets/sprites/shotgun.png'
+                              : w.id === 'awm'
+                              ? '/assets/sprites/awm.png'
+                              : w.id === 'magnum'
+                              ? '/assets/sprites/magnum.png'
+                              : w.id === 'flamethrower'
+                              ? '/assets/sprites/flamethrower.png'
+                              : '/assets/sprites/nail_gun.png'
+                          }
+                          alt={w.name}
+                          style={{ imageRendering: 'pixelated' }}
+                          className="w-full h-14 object-contain select-none"
+                        />
+                      </div>
+                    )}
 
                     <p className="text-xs text-slate-400 mb-3 leading-relaxed">
                       {language === 'ar' ? w.descriptionAr : w.description}
@@ -1289,6 +1651,12 @@ export const DaytimeHub: React.FC<DaytimeHubProps> = ({
                       </div>
                     </div>
                   </div>
+
+                    {holderSurvivor && (
+                      <div className="mb-2.5 px-2.5 py-1 rounded-md bg-emerald-950/40 border border-emerald-700/50 text-[11px] text-emerald-300 flex items-center justify-between">
+                        <span>🤝 {language === 'ar' ? `بحوزة الناجي: ${holderSurvivor.nameAr}` : `Carried by: ${holderSurvivor.name}`}</span>
+                      </div>
+                    )}
 
                   {w.unlocked ? (
                     <div className="flex items-center gap-2">
@@ -1330,7 +1698,7 @@ export const DaytimeHub: React.FC<DaytimeHubProps> = ({
                     </div>
                   ) : (
                     <div className="text-center py-2 text-xs font-mono text-amber-500/80 bg-amber-950/20 border border-dashed border-amber-900/60 rounded-lg">
-                      🔒 {language === 'ar' ? 'خصص ساعتين في المستودع لفتحه فوراً' : 'Allocate 2h in Warehouse to unlock'}
+                      🔒 {language === 'ar' ? 'يتطلب تخصيص 5 ساعات في مستودع الأسلحة بالنهار لفتحه' : 'Requires allocating 5h in Weapons Warehouse during daytime'}
                     </div>
                   )}
                 </div>
@@ -1506,9 +1874,31 @@ export const DaytimeHub: React.FC<DaytimeHubProps> = ({
               >
                 <div className="flex items-center justify-between mb-2">
                   <div className="flex items-center gap-2">
-                    <div className="w-9 h-9 rounded-full bg-sky-500/20 border border-sky-500/50 flex items-center justify-center font-bold text-sky-400 text-sm">
-                      {s.name.charAt(0)}
-                    </div>
+                    {s.id === 'layla' ? (
+                      <div className="w-10 h-11 rounded-lg bg-slate-900 border border-emerald-500/50 overflow-hidden flex items-center justify-center shrink-0">
+                        <img
+                          src="/assets/sprites/shahd_pharmacist.png"
+                          alt={s.name}
+                          referrerPolicy="no-referrer"
+                          style={{ imageRendering: 'pixelated' }}
+                          className="w-full h-full object-cover object-top scale-125"
+                        />
+                      </div>
+                    ) : s.id === 'omar' ? (
+                      <div className="w-10 h-11 rounded-lg bg-slate-900 border border-sky-500/50 overflow-hidden flex items-center justify-center shrink-0">
+                        <img
+                          src="/assets/sprites/baraq_security.png"
+                          alt={s.name}
+                          referrerPolicy="no-referrer"
+                          style={{ imageRendering: 'pixelated' }}
+                          className="w-full h-full object-cover object-top scale-125"
+                        />
+                      </div>
+                    ) : (
+                      <div className="w-9 h-9 rounded-full bg-sky-500/20 border border-sky-500/50 flex items-center justify-center font-bold text-sky-400 text-sm">
+                        {s.name.charAt(0)}
+                      </div>
+                    )}
                     <div>
                       <h4 className="font-bold text-white text-sm">
                         {language === 'ar' ? s.nameAr : s.name}
@@ -1605,6 +1995,112 @@ export const DaytimeHub: React.FC<DaytimeHubProps> = ({
                           : (language === 'ar' ? 'تجهيز هذه القدرة' : 'Equip Ability')}
                       </button>
                     </div>
+
+                    {/* Survivor Weapon Assignment (1 Scavenged Weapon Slot — requires 1 Token Boss Perk) */}
+                    {!s.isDead && (() => {
+                      const arsenalUnlocked = unlockedBossPerks.includes('survivor_arsenal');
+                      const assignableWeapons = Object.values(allWeapons).filter(
+                        w => w.unlocked && w.ammoType !== 'none'
+                      );
+                      const equippedWeapon = s.equippedWeaponId ? allWeapons[s.equippedWeaponId] : null;
+
+                      return (
+                        <div className="mt-2.5 pt-2.5 border-t border-slate-700/80">
+                          <div className="flex items-center justify-between gap-2 mb-2">
+                            <div className="flex items-center gap-1.5 text-xs text-sky-300 font-bold">
+                              <span>🔫</span>
+                              <span>{language === 'ar' ? 'سلاح الناجي (سلاح واحد)' : 'Survivor Weapon (1 Slot)'}</span>
+                            </div>
+                            {arsenalUnlocked && equippedWeapon && (
+                              <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-500/20 border border-emerald-500/50 text-emerald-300">
+                                {language === 'ar' ? equippedWeapon.nameAr : equippedWeapon.name}
+                              </span>
+                            )}
+                          </div>
+
+                          {!arsenalUnlocked ? (
+                            <div className="bg-slate-950/75 border border-slate-800 rounded-lg p-2.5 flex items-center justify-between gap-2 text-[11px]">
+                              <div className="flex items-center gap-2 text-slate-400">
+                                <Lock className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+                                <span>
+                                  {language === 'ar'
+                                    ? 'مقفول — افتح ميزة تسليح الناجين بـ 1 توكن من خانة التطوير'
+                                    : 'Locked — Unlock in Upgrades tab for 1 Token'}
+                                </span>
+                              </div>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  audio.playMechanicalClick();
+                                  setActiveTab('BOSS_UPGRADES');
+                                }}
+                                className="px-2 py-1 rounded bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/50 text-amber-300 font-bold shrink-0"
+                              >
+                                {language === 'ar' ? 'التطوير 🪙' : 'Upgrades 🪙'}
+                              </button>
+                            </div>
+                          ) : (
+                            <div className="space-y-2">
+                              <p className="text-[10px] text-slate-400 leading-relaxed">
+                                {language === 'ar'
+                                  ? 'اختر سلاحاً واحداً حصلت عليه بالبحث بشرط أنك لا تستعمله الآن:'
+                                  : 'Pick 1 unlocked weapon you are not currently using:'}
+                              </p>
+                              <div className="grid grid-cols-2 gap-1.5">
+                                {assignableWeapons.map(w => {
+                                  const usedByPlayer = activeWeapon.id === w.id || secondaryWeapon?.id === w.id;
+                                  const isSelected = s.equippedWeaponId === w.id;
+                                  const heldByOther = survivors.find(
+                                    other => other.id !== s.id && other.isRecruited && !other.isDead && other.equippedWeaponId === w.id
+                                  );
+
+                                  return (
+                                    <button
+                                      key={`${s.id}-weap-${w.id}`}
+                                      type="button"
+                                      disabled={usedByPlayer}
+                                      onClick={() => {
+                                        if (usedByPlayer) return;
+                                        audio.playMechanicalClick();
+                                        onAssignSurvivorWeapon?.(s.id, isSelected ? null : w.id);
+                                      }}
+                                      className={`px-2 py-1.5 rounded-lg border text-right flex items-center gap-1.5 text-[11px] transition-all ${
+                                        isSelected
+                                          ? 'bg-emerald-600/25 border-emerald-400 text-emerald-200 font-bold shadow-sm'
+                                          : usedByPlayer
+                                          ? 'bg-slate-900/70 border-slate-800 text-slate-500 opacity-55 cursor-not-allowed'
+                                          : 'bg-slate-900/90 hover:bg-slate-700/80 border-slate-700 text-slate-200'
+                                      }`}
+                                    >
+                                      <img
+                                        src={`/assets/sprites/${w.id}.png`}
+                                        alt={w.name}
+                                        style={{ imageRendering: 'pixelated' }}
+                                        className="w-7 h-4 object-contain shrink-0 pointer-events-none"
+                                      />
+                                      <div className="min-w-0 flex-1">
+                                        <div className="truncate font-semibold">
+                                          {language === 'ar' ? w.nameAr : w.name}
+                                        </div>
+                                        <div className="text-[9px] text-slate-400 truncate">
+                                          {usedByPlayer
+                                            ? (language === 'ar' ? 'تستعمله أنت حالياً' : 'Used by you')
+                                            : isSelected
+                                            ? (language === 'ar' ? '✓ يحمله الآن (اضغط للإزالة)' : '✓ Equipped (tap to remove)')
+                                            : heldByOther
+                                            ? (language === 'ar' ? `مع ${heldByOther.nameAr}` : `With ${heldByOther.name}`)
+                                            : (language === 'ar' ? 'جاهز للتسليم' : 'Available')}
+                                        </div>
+                                      </div>
+                                    </button>
+                                  );
+                                })}
+                              </div>
+                            </div>
+                          )}
+                        </div>
+                      );
+                    })()}
                   </div>
                 ) : (
                   <p className="text-xs text-slate-500 italic">
@@ -1617,6 +2113,171 @@ export const DaytimeHub: React.FC<DaytimeHubProps> = ({
             ))}
           </div>
         </div>
+      )}
+
+      {/* TAB 5: BOSS TOKENS & MASTER UPGRADES */}
+      {activeTab === 'BOSS_UPGRADES' && (
+        <div className="bg-slate-900 border border-amber-500/40 rounded-xl p-5 flex flex-col gap-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-800 pb-4">
+            <div>
+              <h3 className="text-base font-bold text-white flex items-center gap-2">
+                <Trophy className="w-5 h-5 text-amber-400" />
+                <span>
+                  {language === 'ar'
+                    ? 'نظام التوكن وترقيات الزعماء'
+                    : 'Boss Token Mastery System'}
+                </span>
+              </h3>
+              <p className="text-xs text-slate-400 mt-0.5">
+                {language === 'ar'
+                  ? 'يفتح عند قتل الزعيم الأول. كل زعيم تقتله يمنحك +1 توكن (ترك الزعيم حياً مثل زعيم الكلاب لا يمنحك أي توكن).'
+                  : 'Unlocks when you kill your 1st Boss. Each killed boss awards +1 Token (sparing a boss like Blind Dog grants 0 Tokens).'}
+              </p>
+            </div>
+
+            <div className={`flex items-center gap-2 px-4 py-2 rounded-xl border font-mono text-sm font-black shrink-0 ${
+              bossSystemUnlocked
+                ? 'bg-amber-500/15 border-amber-400/70 text-amber-300'
+                : 'bg-slate-800/80 border-slate-700 text-slate-400'
+            }`}>
+              <span>🪙</span>
+              <span>
+                {language === 'ar'
+                  ? `التوكن المتاح: ${bossTokens}`
+                  : `Available Tokens: ${bossTokens}`}
+              </span>
+            </div>
+          </div>
+
+          {!bossSystemUnlocked ? (
+            <div className="bg-slate-950/80 border border-slate-800 rounded-xl p-8 text-center flex flex-col items-center gap-3">
+              <div className="w-14 h-14 rounded-2xl bg-slate-900 border border-slate-700 flex items-center justify-center text-slate-400">
+                <Lock className="w-7 h-7" />
+              </div>
+              <h4 className="text-base font-bold text-white">
+                {language === 'ar'
+                  ? 'النظام مقفل — اهزم الزعيم الأول لفتحه!'
+                  : 'System Locked — Defeat the 1st Boss to Unlock!'}
+              </h4>
+              <p className="text-xs text-slate-400 max-w-md leading-relaxed">
+                {language === 'ar'
+                  ? 'عندما تقتل الزعيم الأول (الزعيم الأكول في الليلة 3) سيفتح هذا النظام فوراً وتحصل على أول توكن لتطوير قدرات القتال والأسلحة والناجين.'
+                  : 'Killing your first boss (Glutton Boss on Night 3) unlocks this upgrade tree and awards your first Boss Token.'}
+              </p>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+              {BOSS_PERKS.map(perk => {
+                const isUnlocked = unlockedBossPerks.includes(perk.id);
+                const canAfford = bossTokens >= perk.tokenCost;
+
+                return (
+                  <div
+                    key={perk.id}
+                    className={`border rounded-xl p-4 flex flex-col justify-between gap-3 transition-all ${
+                      isUnlocked
+                        ? 'bg-emerald-950/25 border-emerald-500/60 shadow-inner'
+                        : 'bg-slate-800/80 border-slate-700 hover:border-amber-500/50'
+                    }`}
+                  >
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="flex items-start gap-3">
+                        <div className={`w-10 h-10 rounded-xl flex items-center justify-center text-xl shrink-0 border ${
+                          isUnlocked
+                            ? 'bg-emerald-500/20 border-emerald-500/50'
+                            : 'bg-amber-500/15 border-amber-500/40'
+                        }`}>
+                          {perk.icon}
+                        </div>
+                        <div>
+                          <div className="flex flex-wrap items-center gap-2">
+                            <h4 className="font-bold text-sm text-white">
+                              {language === 'ar' ? perk.nameAr : perk.name}
+                            </h4>
+                            <span className={`text-[10px] font-bold px-2 py-0.5 rounded border ${
+                              isUnlocked
+                                ? 'bg-emerald-500/20 border-emerald-500/40 text-emerald-300'
+                                : 'bg-amber-500/15 border-amber-500/40 text-amber-300'
+                            }`}>
+                              {language === 'ar' ? perk.shortTagAr : perk.shortTag}
+                            </span>
+                          </div>
+                          <p className="text-xs text-slate-300 mt-1.5 leading-relaxed">
+                            {language === 'ar' ? perk.descriptionAr : perk.description}
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center justify-between pt-2 border-t border-slate-700/70">
+                      <span className="text-[11px] font-mono text-amber-300 font-bold">
+                        {language === 'ar' ? `التكلفة: ${perk.tokenCost} توكن 🪙` : `Cost: ${perk.tokenCost} Token 🪙`}
+                      </span>
+
+                      {isUnlocked ? (
+                        <div className="flex items-center gap-2 flex-wrap">
+                          {perk.id === 'mine_mastery' && (
+                            <button
+                              type="button"
+                              onClick={() => setIsMinePlannerOpen(true)}
+                              className="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs flex items-center gap-1 transition-all"
+                            >
+                              <MapPin className="w-3.5 h-3.5" />
+                              <span>{language === 'ar' ? 'فتح خريطة الألغام' : 'Open Mine Map'}</span>
+                            </button>
+                          )}
+                          <span className="px-3 py-1.5 rounded-lg bg-emerald-600/25 border border-emerald-500/60 text-emerald-300 text-xs font-extrabold flex items-center gap-1.5">
+                            <CheckCircle2 className="w-3.5 h-3.5" />
+                            <span>{language === 'ar' ? 'مفعّل دائماً' : 'Active'}</span>
+                          </span>
+                        </div>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => onUnlockBossPerk?.(perk.id)}
+                          disabled={!canAfford}
+                          className="px-3.5 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 disabled:bg-slate-700 text-slate-950 disabled:text-slate-400 font-extrabold text-xs transition-all disabled:opacity-50 active:scale-95"
+                        >
+                          {canAfford
+                            ? (language === 'ar'
+                                ? `تطوير (${perk.tokenCost} توكن 🪙)`
+                                : `Unlock (${perk.tokenCost} ${perk.tokenCost > 1 ? 'Tokens' : 'Token'} 🪙)`)
+                            : (language === 'ar'
+                                ? `تحتاج ${perk.tokenCost} توكن 🪙`
+                                : `Need ${perk.tokenCost} ${perk.tokenCost > 1 ? 'Tokens' : 'Token'} 🪙`)}
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      )}
+
+      <TacticalMinePlannerModal
+        isOpen={isMinePlannerOpen}
+        onClose={() => setIsMinePlannerOpen(false)}
+        mines={plannedTacticalMines}
+        onSaveMines={next => setPlannedTacticalMines?.(next)}
+        onSaveAndStartNight={next => {
+          setPlannedTacticalMines?.(next);
+          onStartNight();
+        }}
+        language={language}
+        day={day}
+      />
+
+      {/* Animated 12-Hour Sun-to-Moon Workbench Crafting Cutscene */}
+      {showSprayerCutscene && (
+        <AcidNeutralizerCutscene
+          language={language}
+          onComplete={() => {
+            setShowSprayerCutscene(false);
+            onAcidNeutralizerCrafted?.();
+          }}
+        />
       )}
     </div>
   );

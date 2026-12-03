@@ -27,7 +27,7 @@ export const VictoryModal: React.FC<VictoryModalProps> = ({
 
         <div>
           <span className="text-xs font-mono uppercase text-amber-400 font-bold tracking-widest">
-            {language === 'ar' ? 'اليوم العاشر: إخلاء السطح' : 'DAY 10: EXTRACTION SUCCESS'}
+            {language === 'ar' ? 'اليوم العشرون: إخلاء السطح' : 'DAY 20: EXTRACTION SUCCESS'}
           </span>
           <h2 className="text-3xl font-black text-white mt-1">
             {language === 'ar' ? 'وصلت مروحية الحرس الوطني!' : 'Rooftop Evacuation Secured!'}
