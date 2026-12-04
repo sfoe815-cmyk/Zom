@@ -7,9 +7,13 @@
     "dev": "vite --port=3000 --host=0.0.0.0",
     "build": "vite build",
     "preview": "vite preview",
-    "lint": "tsc --noEmit"
+    "lint": "tsc --noEmit",
+    "cap:sync": "vite build && rm -rf dist/assets/aistudio dist/aisle-of-the-dead-source-code.zip dist/Aisle_of_the_Dead_Supermarket_Stand.html && npx cap sync android"
   },
   "dependencies": {
+    "@capacitor/android": "^7.0.0",
+    "@capacitor/cli": "^7.0.0",
+    "@capacitor/core": "^7.0.0",
     "@tailwindcss/vite": "^4.1.3",
     "@types/node": "^26.6.6",
     "@types/pngjs": "^6.0.5",
