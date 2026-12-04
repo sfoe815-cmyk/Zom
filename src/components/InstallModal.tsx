@@ -315,43 +315,39 @@ export const InstallModal: React.FC<InstallModalProps> = ({
                 </div>
                 <p className="text-xs text-slate-300 leading-relaxed">
                   {language === 'ar'
-                    ? 'الألعاب المصممة بتقنية PWA تُقبل رسمياً على متجر Google Play عبر نظام Trusted Web Activity (TWA) وتتحول إلى ملف .aab أو .apk في دقائق معدودة!'
-                    : 'PWA games are fully accepted on Google Play via Trusted Web Activity (TWA) and can be bundled into .aab in minutes!'}
+                    ? 'لنشر اللعبة على Google Play بحيث تعمل أوفلاين بالكامل حتى من أول تشغيل بدون إنترنت، استخدم Capacitor لحزم مجلد dist داخل التطبيق. أما PWABuilder (TWA) فيفتح رابط الويب ويعمل أوفلاين بعد أول فتح بالإنترنت.'
+                    : 'To run 100% offline from the very first launch on Google Play, bundle dist/ natively using Capacitor. PWABuilder (TWA) caches for offline play after the first online visit.'}
                 </p>
               </div>
 
-              {/* Download Full Source Code ZIP */}
-              <div className="bg-slate-950 border border-slate-800 rounded-xl p-4 flex flex-col sm:flex-row items-center justify-between gap-3">
-                <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center shrink-0">
-                    <FolderArchive className="w-5 h-5" />
-                  </div>
-                  <div>
-                    <h5 className="font-bold text-white text-xs sm:text-sm">
-                      {language === 'ar' ? 'كود المشروع الكامل بملف مضغوط (Source Code ZIP)' : 'Complete Project Source Code (.zip)'}
-                    </h5>
-                    <p className="text-[11px] text-slate-400">
-                      {language === 'ar'
-                        ? 'يحتوي على كافة ملفات اللعبة (src, components, data, sound, icons, vite) بحجم ~2 ميجابايت.'
-                        : 'Contains all source files (src, assets, data, canvas, package.json).'}
-                    </p>
-                  </div>
+              {/* Method 1: Capacitor Native Offline Bundle (Recommended for Google Play Offline) */}
+              <div className="border border-emerald-500/40 rounded-xl p-4 bg-slate-800/40 space-y-2 text-xs">
+                <span className="px-2 py-0.5 rounded bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 font-bold text-[11px]">
+                  {language === 'ar' ? 'الطريقة 1 (الأفضل للأوفلاين 100% على Google Play — Capacitor)' : 'Method 1 (Best 100% Offline for Google Play — Capacitor)'}
+                </span>
+                <p className="text-slate-300 leading-relaxed">
+                  {language === 'ar'
+                    ? 'نزّل أحدث ملفات المشروع من GitHub أو زر Download App في المنصة (وليس زر ZIP القديم أدناه)، ثم شغّل الأوامر التالية لحزم اللعبة محلياً في ملف .aab:'
+                    : 'Clone your GitHub repo (or use Download App from the platform bar), then bundle dist/ inside Android:'}
+                </p>
+                <div className="p-2.5 bg-black/70 rounded-lg border border-slate-800 font-mono text-[11px] text-emerald-400 space-y-1 dir-ltr text-left">
+                  <div>npm install && npm run build</div>
+                  <div>npx cap init "Aisle of the Dead" com.game.aisleofthedead --web-dir=dist</div>
+                  <div>npm install @capacitor/core @capacitor/android && npx cap add android</div>
+                  <div>npx cap sync android && npx cap open android</div>
                 </div>
-
-                <button
-                  onClick={handleDownloadZip}
-                  className="w-full sm:w-auto px-4 py-2.5 bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-extrabold text-xs rounded-xl shadow-lg shadow-amber-950/40 flex items-center justify-center gap-2 shrink-0 transition-transform active:scale-95"
-                >
-                  <Download className="w-4 h-4" />
-                  <span>{language === 'ar' ? 'تنزيل سورس كود اللعبة ZIP' : 'Download Source ZIP'}</span>
-                </button>
+                <p className="text-[11px] text-slate-400">
+                  {language === 'ar'
+                    ? 'سيعمل التطبيق أوفلاين 100% فوراً من أول فتح دون الحاجة للإنترنت، ويمكنك استخراج .aab من Android Studio (Build -> Generate Signed Bundle).'
+                    : 'Runs 100% offline on first launch! Export signed .aab in Android Studio.'}
+                </p>
               </div>
 
-              {/* Method 1: Official PWABuilder (2 Minutes) */}
+              {/* Method 2: Official PWABuilder (TWA) */}
               <div className="border border-slate-700/80 rounded-xl p-4 bg-slate-800/40 space-y-3">
                 <div className="flex items-center justify-between">
-                  <span className="px-2 py-0.5 rounded bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 font-bold text-xs">
-                    {language === 'ar' ? 'الطريقة 1 (الأسهل والأسرع - أداة مايكروسوفت وجوجل الرسمية)' : 'Method 1 (Official & Fastest)'}
+                  <span className="px-2 py-0.5 rounded bg-amber-500/20 border border-amber-500/40 text-amber-300 font-bold text-xs">
+                    {language === 'ar' ? 'الطريقة 2 (الأسرع عبر رابط الويب — PWABuilder)' : 'Method 2 (Fastest Web Wrapper — PWABuilder)'}
                   </span>
                   <a
                     href="https://www.pwabuilder.com"
@@ -369,8 +365,8 @@ export const InstallModal: React.FC<InstallModalProps> = ({
                     <span className="font-mono font-bold text-amber-400">1.</span>
                     <p>
                       {language === 'ar'
-                        ? 'ادخل إلى موقع www.pwabuilder.com وضع رابط اللعبة المباشر:'
-                        : 'Open www.pwabuilder.com and paste the live game URL:'}
+                        ? 'ادخل إلى موقع www.pwabuilder.com وضع رابط GitHub Pages الخاص باللعبة (تأكد من أن أول فتح يتم بالإنترنت ليحفظ الـ Service Worker كل الملفات للأوفلاين لاحقاً):'
+                        : 'Open www.pwabuilder.com and paste your GitHub Pages URL:'}
                     </p>
                   </div>
                   <div className="p-2 bg-black/60 rounded border border-slate-800 font-mono text-[11px] text-amber-300 flex items-center justify-between select-all">
@@ -387,44 +383,38 @@ export const InstallModal: React.FC<InstallModalProps> = ({
                     <span className="font-mono font-bold text-amber-400">2.</span>
                     <p>
                       {language === 'ar'
-                        ? 'اضغط "Start". ستجد أن اللعبة جاهزة وحاصلة على تقييم كامل لأننا أضفنا لها الـ Manifest والأيقونات والـ Service Worker.'
-                        : 'Click "Start". PWABuilder verifies manifest, icons, and service worker.'}
-                    </p>
-                  </div>
-
-                  <div className="flex items-start gap-2">
-                    <span className="font-mono font-bold text-amber-400">3.</span>
-                    <p>
-                      {language === 'ar'
-                        ? 'اضغط على زر "Generate Android Package" -> سيقوم بإنشاء ملف .aab (حزمة أندرويد الرسمية) وملف .apk جاهز للرفع على Google Play Console مباشرة!'
-                        : 'Click "Generate Android Package" to get the signed .aab ready for Google Play Console!'}
+                        ? 'اضغط "Start" ثم "Generate Android Package" لاستخراج ملف .aab.'
+                        : 'Click "Start" then "Generate Android Package" to get the .aab.'}
                     </p>
                   </div>
                 </div>
               </div>
 
-              {/* Method 2: Android Studio & Capacitor */}
-              <div className="border border-slate-700/80 rounded-xl p-4 bg-slate-800/40 space-y-2 text-xs">
-                <span className="px-2 py-0.5 rounded bg-indigo-500/20 border border-indigo-500/40 text-indigo-300 font-bold text-[11px]">
-                  {language === 'ar' ? 'الطريقة 2 (للمطورين عبر Android Studio)' : 'Method 2 (For Developers via Android Studio)'}
-                </span>
-                <p className="text-slate-300 leading-relaxed">
-                  {language === 'ar'
-                    ? 'بعد تنزيل ملف ZIP أعلاه، يمكنك فك الضغط وتشغيل أوامر Capacitor لإنشاء مشروع Android أصلي:'
-                    : 'Extract the ZIP above, install dependencies, and wrap using Capacitor:'}
-                </p>
-                <div className="p-2.5 bg-black/70 rounded-lg border border-slate-800 font-mono text-[11px] text-emerald-400 space-y-1 dir-ltr text-left">
-                  <div>npm install</div>
-                  <div>npm run build</div>
-                  <div>npx cap init "Aisle of the Dead" com.game.aisleofthedead</div>
-                  <div>npm install @capacitor/android && npx cap add android</div>
-                  <div>npx cap open android</div>
+              {/* Legacy Zip Backup */}
+              <div className="bg-slate-950 border border-slate-800/70 rounded-xl p-3 flex flex-col sm:flex-row items-center justify-between gap-3 opacity-80">
+                <div className="flex items-center gap-3">
+                  <div className="w-9 h-9 rounded-xl bg-slate-800 text-slate-400 flex items-center justify-center shrink-0">
+                    <FolderArchive className="w-4 h-4" />
+                  </div>
+                  <div>
+                    <h5 className="font-bold text-slate-200 text-xs">
+                      {language === 'ar' ? 'أرشيف مدمج احتياطي (قد يكون أقدم من GitHub)' : 'Legacy Backup Archive'}
+                    </h5>
+                    <p className="text-[11px] text-slate-400">
+                      {language === 'ar'
+                        ? 'للحصول على أحدث نسخة كاملة، استخدم GitHub أو Export App من شريط المنصة.'
+                        : 'For the latest full project, always use your GitHub repo or platform Export.'}
+                    </p>
+                  </div>
                 </div>
-                <p className="text-[11px] text-slate-400">
-                  {language === 'ar'
-                    ? 'سيفتح مشروع اللعبة مباشرة داخل Android Studio ويمكنك استخراج ملف APK أو AAB بضغطة زر (Build -> Generate Signed Bundle / APK).'
-                    : 'Opens in Android Studio where you can export Signed APK/Bundle.'}
-                </p>
+
+                <button
+                  onClick={handleDownloadZip}
+                  className="w-full sm:w-auto px-3 py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs rounded-lg flex items-center justify-center gap-1.5 shrink-0"
+                >
+                  <Download className="w-3.5 h-3.5" />
+                  <span>{language === 'ar' ? 'أرشيف ZIP' : 'Backup ZIP'}</span>
+                </button>
               </div>
             </div>
           )}

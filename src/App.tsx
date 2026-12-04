@@ -24,6 +24,8 @@ import { NightSummaryModal } from './components/NightSummaryModal';
 import { GameOverModal } from './components/GameOverModal';
 import { VictoryModal } from './components/VictoryModal';
 import { InstallModal } from './components/InstallModal';
+import { PWAInstallButton, OfflineIndicator } from './components/PWAInstallControls';
+import { usePWAInstall } from './hooks/usePWAInstall';
 import { audio } from './utils/audio';
 import { loadGameSnapshot, saveGameSnapshot } from './utils/saveSystem';
 import { Globe, RotateCcw, Shield, ShoppingCart, Volume2, VolumeX, Download } from 'lucide-react';
@@ -46,16 +48,7 @@ export default function App() {
 
   // Install / PWA Modal
   const [isInstallModalOpen, setIsInstallModalOpen] = useState<boolean>(false);
-  const [deferredPrompt, setDeferredPrompt] = useState<any>(null);
-
-  useEffect(() => {
-    const handler = (e: Event) => {
-      e.preventDefault();
-      setDeferredPrompt(e);
-    };
-    window.addEventListener('beforeinstallprompt', handler);
-    return () => window.removeEventListener('beforeinstallprompt', handler);
-  }, []);
+  const { deferredPrompt } = usePWAInstall();
 
   // Player Stats
   const [playerHealth, setPlayerHealth] = useState<number>(100);
@@ -667,6 +660,8 @@ export default function App() {
 
         {/* Zone 3: 1 primary action */}
         <div className="flex items-center gap-2.5 shrink-0">
+          <PWAInstallButton language={language} />
+
           <button
             onClick={() => setIsInstallModalOpen(true)}
             className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold text-slate-950 bg-gradient-to-r from-amber-400 to-amber-500 rounded-lg hover:brightness-110 shadow-md shadow-amber-500/20 transition-all whitespace-nowrap shrink-0"
@@ -841,6 +836,9 @@ export default function App() {
           language={language}
         />
       </main>
+
+      {/* Offline Status Indicator */}
+      <OfflineIndicator language={language} />
 
       {/* Subtle Footer (hidden during active combat so screen fits 100% fixed in 100dvh) */}
       {!isCombat && (
