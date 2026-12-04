@@ -8,7 +8,8 @@
     "build": "vite build",
     "preview": "vite preview",
     "lint": "tsc --noEmit",
-    "cap:sync": "vite build && rm -rf dist/assets/aistudio dist/aisle-of-the-dead-source-code.zip dist/Aisle_of_the_Dead_Supermarket_Stand.html && npx cap sync android"
+    "build:pages": "vite build && rm -rf dist/assets/aistudio/*.mp4 dist/assets/aistudio/Screenshot_* dist/assets/aistudio/Screen_Recording_* dist/assets/aistudio/IMG_*",
+    "cap:sync": "vite build && rm -rf dist/assets/aistudio/*.mp4 dist/assets/aistudio/Screenshot_* dist/assets/aistudio/Screen_Recording_* dist/assets/aistudio/IMG_* dist/aisle-of-the-dead-source-code.zip dist/Aisle_of_the_Dead_Supermarket_Stand.html && npx cap sync android"
   },
   "dependencies": {
     "@capacitor/android": "^7.0.0",

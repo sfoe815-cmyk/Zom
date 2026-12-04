@@ -72,7 +72,10 @@ export default defineConfig(({ command }) => {
           maximumFileSizeToCacheInBytes: 10 * 1024 * 1024,
           globPatterns: ['**/*.{js,css,html,ico,png,jpg,jpeg,svg,mp3,webp,woff,woff2}'],
           globIgnores: [
-            'assets/aistudio/**',
+            'assets/aistudio/*.mp4',
+            'assets/aistudio/Screenshot_*',
+            'assets/aistudio/Screen_Recording_*',
+            'assets/aistudio/IMG_*',
             'aisle-of-the-dead-source-code.zip',
             'Aisle_of_the_Dead_Supermarket_Stand.html',
             '**/node_modules/**/*',
