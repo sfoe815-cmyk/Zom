@@ -1,12 +1,12 @@
 const CACHE_NAME = 'aisle-of-the-dead-v3';
 const ASSETS_TO_CACHE = [
-  '/manifest.json',
-  '/icon.svg',
-  '/pwa-192x192.png',
-  '/pwa-512x512.png',
-  '/pwa-maskable-512x512.png',
-  '/apple-touch-icon.png',
-  '/assets/audio/frenzy_dogs_4s.mp3'
+  './manifest.json',
+  './icon.svg',
+  './pwa-192x192.png',
+  './pwa-512x512.png',
+  './pwa-maskable-512x512.png',
+  './apple-touch-icon.png',
+  './assets/audio/frenzy_dogs_4s.mp3'
 ];
 
 self.addEventListener('install', (event) => {
@@ -63,7 +63,7 @@ self.addEventListener('fetch', (event) => {
         const cached = await caches.match(event.request);
         if (cached) return cached;
         if (event.request.headers.get('accept')?.includes('text/html')) {
-          const fallback = await caches.match('/');
+          const fallback = await caches.match('./');
           if (fallback) return fallback;
         }
         return new Response('Offline', { status: 503, statusText: 'Offline' });

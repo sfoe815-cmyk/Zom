@@ -1109,7 +1109,7 @@ export const DaytimeHub: React.FC<DaytimeHubProps> = ({
               <div className="flex flex-col md:flex-row items-center gap-4">
                 <div className="w-28 h-24 rounded-xl bg-slate-950/80 border border-emerald-500/40 flex items-center justify-center p-2 shrink-0">
                   <img
-                    src="/assets/sprites/acid_neutralizer_sprayer.png"
+                    src="assets/sprites/acid_neutralizer_sprayer.png"
                     alt="Anti-Acid Neutralizer Sprayer"
                     style={{ imageRendering: 'pixelated' }}
                     className="w-full h-full object-contain select-none"
@@ -1366,18 +1366,18 @@ export const DaytimeHub: React.FC<DaytimeHubProps> = ({
                       <img
                         src={
                           wpn.id === 'pkc'
-                            ? '/assets/sprites/pkc.png'
+                            ? 'assets/sprites/pkc.png'
                             : wpn.id === 'mp40'
-                            ? '/assets/sprites/mp40.png'
+                            ? 'assets/sprites/mp40.png'
                             : wpn.id === 'shotgun'
-                            ? '/assets/sprites/shotgun.png'
+                            ? 'assets/sprites/shotgun.png'
                             : wpn.id === 'awm'
-                            ? '/assets/sprites/awm.png'
+                            ? 'assets/sprites/awm.png'
                             : wpn.id === 'magnum'
-                            ? '/assets/sprites/magnum.png'
+                            ? 'assets/sprites/magnum.png'
                             : wpn.id === 'flamethrower'
-                            ? '/assets/sprites/flamethrower.png'
-                            : '/assets/sprites/nail_gun.png'
+                            ? 'assets/sprites/flamethrower.png'
+                            : 'assets/sprites/nail_gun.png'
                         }
                         alt={wpn.name}
                         style={{ imageRendering: 'pixelated' }}
@@ -1407,18 +1407,18 @@ export const DaytimeHub: React.FC<DaytimeHubProps> = ({
                     <img
                       src={
                         executionReport.foundWeapon.id === 'pkc'
-                          ? '/assets/sprites/pkc.png'
+                          ? 'assets/sprites/pkc.png'
                           : executionReport.foundWeapon.id === 'mp40'
-                          ? '/assets/sprites/mp40.png'
+                          ? 'assets/sprites/mp40.png'
                           : executionReport.foundWeapon.id === 'shotgun'
-                          ? '/assets/sprites/shotgun.png'
+                          ? 'assets/sprites/shotgun.png'
                           : executionReport.foundWeapon.id === 'awm'
-                          ? '/assets/sprites/awm.png'
+                          ? 'assets/sprites/awm.png'
                           : executionReport.foundWeapon.id === 'magnum'
-                          ? '/assets/sprites/magnum.png'
+                          ? 'assets/sprites/magnum.png'
                           : executionReport.foundWeapon.id === 'flamethrower'
-                          ? '/assets/sprites/flamethrower.png'
-                          : '/assets/sprites/nail_gun.png'
+                          ? 'assets/sprites/flamethrower.png'
+                          : 'assets/sprites/nail_gun.png'
                       }
                       alt={executionReport.foundWeapon.name}
                       style={{ imageRendering: 'pixelated' }}
@@ -1446,7 +1446,7 @@ export const DaytimeHub: React.FC<DaytimeHubProps> = ({
                 <div className="bg-gradient-to-r from-emerald-950/60 to-slate-900 border-2 border-emerald-500 rounded-xl p-3 sm:p-4 flex items-center gap-3 sm:gap-4 shadow-lg shadow-emerald-950/40">
                   {executionReport.foundSurvivor.id === 'layla' ? (
                     <img
-                      src="/assets/sprites/shahd_pharmacist.png"
+                      src="assets/sprites/shahd_pharmacist.png"
                       alt={executionReport.foundSurvivor.name}
                       referrerPolicy="no-referrer"
                       style={{ imageRendering: 'pixelated' }}
@@ -1454,7 +1454,7 @@ export const DaytimeHub: React.FC<DaytimeHubProps> = ({
                     />
                   ) : executionReport.foundSurvivor.id === 'omar' ? (
                     <img
-                      src="/assets/sprites/baraq_security.png"
+                      src="assets/sprites/baraq_security.png"
                       alt={executionReport.foundSurvivor.name}
                       referrerPolicy="no-referrer"
                       style={{ imageRendering: 'pixelated' }}
@@ -1602,18 +1602,18 @@ export const DaytimeHub: React.FC<DaytimeHubProps> = ({
                         <img
                           src={
                             w.id === 'pkc'
-                              ? '/assets/sprites/pkc.png'
+                              ? 'assets/sprites/pkc.png'
                               : w.id === 'mp40'
-                              ? '/assets/sprites/mp40.png'
+                              ? 'assets/sprites/mp40.png'
                               : w.id === 'shotgun'
-                              ? '/assets/sprites/shotgun.png'
+                              ? 'assets/sprites/shotgun.png'
                               : w.id === 'awm'
-                              ? '/assets/sprites/awm.png'
+                              ? 'assets/sprites/awm.png'
                               : w.id === 'magnum'
-                              ? '/assets/sprites/magnum.png'
+                              ? 'assets/sprites/magnum.png'
                               : w.id === 'flamethrower'
-                              ? '/assets/sprites/flamethrower.png'
-                              : '/assets/sprites/nail_gun.png'
+                              ? 'assets/sprites/flamethrower.png'
+                              : 'assets/sprites/nail_gun.png'
                           }
                           alt={w.name}
                           style={{ imageRendering: 'pixelated' }}
@@ -1877,7 +1877,7 @@ export const DaytimeHub: React.FC<DaytimeHubProps> = ({
                     {s.id === 'layla' ? (
                       <div className="w-10 h-11 rounded-lg bg-slate-900 border border-emerald-500/50 overflow-hidden flex items-center justify-center shrink-0">
                         <img
-                          src="/assets/sprites/shahd_pharmacist.png"
+                          src="assets/sprites/shahd_pharmacist.png"
                           alt={s.name}
                           referrerPolicy="no-referrer"
                           style={{ imageRendering: 'pixelated' }}
@@ -1887,7 +1887,7 @@ export const DaytimeHub: React.FC<DaytimeHubProps> = ({
                     ) : s.id === 'omar' ? (
                       <div className="w-10 h-11 rounded-lg bg-slate-900 border border-sky-500/50 overflow-hidden flex items-center justify-center shrink-0">
                         <img
-                          src="/assets/sprites/baraq_security.png"
+                          src="assets/sprites/baraq_security.png"
                           alt={s.name}
                           referrerPolicy="no-referrer"
                           style={{ imageRendering: 'pixelated' }}
@@ -2073,7 +2073,7 @@ export const DaytimeHub: React.FC<DaytimeHubProps> = ({
                                       }`}
                                     >
                                       <img
-                                        src={`/assets/sprites/${w.id}.png`}
+                                        src={`assets/sprites/${w.id}.png`}
                                         alt={w.name}
                                         style={{ imageRendering: 'pixelated' }}
                                         className="w-7 h-4 object-contain shrink-0 pointer-events-none"

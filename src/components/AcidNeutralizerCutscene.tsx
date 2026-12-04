@@ -102,10 +102,10 @@ export const AcidNeutralizerCutscene: React.FC<AcidNeutralizerCutsceneProps> = (
     if (!ctx) return;
 
     const heroImg = new Image();
-    heroImg.src = '/assets/sprites/hero_survivor_v2.png';
+    heroImg.src = 'assets/sprites/hero_survivor_v2.png';
 
     const sprayerImg = new Image();
-    sprayerImg.src = '/assets/sprites/acid_neutralizer_sprayer.png';
+    sprayerImg.src = 'assets/sprites/acid_neutralizer_sprayer.png';
 
     // Pre-build armless torso & separate head canvas from hero_survivor_v2.png so Hero holds the hammer cleanly with real arms!
     let cachedArmlessBody: HTMLCanvasElement | null = null;

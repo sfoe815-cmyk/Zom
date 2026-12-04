@@ -571,18 +571,18 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
                             <img
                               src={
                                 weapon.id === 'pkc'
-                                  ? '/assets/sprites/pkc.png'
+                                  ? 'assets/sprites/pkc.png'
                                   : weapon.id === 'mp40'
-                                  ? '/assets/sprites/mp40.png'
+                                  ? 'assets/sprites/mp40.png'
                                   : weapon.id === 'shotgun'
-                                  ? '/assets/sprites/shotgun.png'
+                                  ? 'assets/sprites/shotgun.png'
                                   : weapon.id === 'awm'
-                                  ? '/assets/sprites/awm.png'
+                                  ? 'assets/sprites/awm.png'
                                   : weapon.id === 'magnum'
-                                  ? '/assets/sprites/magnum.png'
+                                  ? 'assets/sprites/magnum.png'
                                   : weapon.id === 'flamethrower'
-                                  ? '/assets/sprites/flamethrower.png'
-                                  : '/assets/sprites/nail_gun.png'
+                                  ? 'assets/sprites/flamethrower.png'
+                                  : 'assets/sprites/nail_gun.png'
                               }
                               alt={weapon.name}
                               style={{ imageRendering: 'pixelated' }}

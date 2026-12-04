@@ -93,7 +93,7 @@ export const InstallModal: React.FC<InstallModalProps> = ({
 
   const handleDownloadZip = async () => {
     try {
-      const response = await fetch('/aisle-of-the-dead-source-code.zip');
+      const response = await fetch('./aisle-of-the-dead-source-code.zip');
       if (response.ok) {
         const blob = await response.blob();
         const url = URL.createObjectURL(blob);
@@ -110,7 +110,7 @@ export const InstallModal: React.FC<InstallModalProps> = ({
       // fallback
     }
     const link = document.createElement('a');
-    link.href = '/aisle-of-the-dead-source-code.zip';
+    link.href = './aisle-of-the-dead-source-code.zip';
     link.download = 'aisle-of-the-dead-source-code.zip';
     document.body.appendChild(link);
     link.click();
@@ -119,7 +119,7 @@ export const InstallModal: React.FC<InstallModalProps> = ({
 
   const handleDownloadHtml = async () => {
     try {
-      const response = await fetch('/Aisle_of_the_Dead_Supermarket_Stand.html');
+      const response = await fetch('./Aisle_of_the_Dead_Supermarket_Stand.html');
       if (response.ok) {
         const blob = await response.blob();
         const url = URL.createObjectURL(blob);
@@ -149,7 +149,7 @@ export const InstallModal: React.FC<InstallModalProps> = ({
 
   const handleCopyHtml = async () => {
     try {
-      const response = await fetch('/Aisle_of_the_Dead_Supermarket_Stand.html');
+      const response = await fetch('./Aisle_of_the_Dead_Supermarket_Stand.html');
       if (response.ok) {
         const text = await response.text();
         await navigator.clipboard.writeText(text);

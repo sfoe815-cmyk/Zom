@@ -9,8 +9,8 @@ export interface CleanedMineSprite {
   ledRelY: number;
 }
 
-const EXPLOSIVE_MINE_IMG_SRC = '/assets/aistudio/1795458235776_d209447a.jpg';
-const GLUE_MINE_IMG_SRC = '/assets/aistudio/1795458283470_dea3ec60.jpg';
+const EXPLOSIVE_MINE_IMG_SRC = 'assets/aistudio/1795458235776_d209447a.jpg';
+const GLUE_MINE_IMG_SRC = 'assets/aistudio/1795458283470_dea3ec60.jpg';
 
 let explosiveSpriteCache: CleanedMineSprite | null = null;
 let glueSpriteCache: CleanedMineSprite | null = null;

@@ -270,17 +270,17 @@ class SoundManager {
     try {
       if (typeof window === 'undefined') return;
       if (!this.preloadedHtmlBark && typeof Audio !== 'undefined') {
-        const el = new Audio('/assets/audio/frenzy_dogs_4s.mp3');
+        const el = new Audio('assets/audio/frenzy_dogs_4s.mp3');
         el.preload = 'auto';
         this.preloadedHtmlBark = el;
       }
       if (!this.preloadedHtmlGrowl && typeof Audio !== 'undefined') {
-        const growlEl = new Audio('/assets/audio/dog_boss_growl.mp3');
+        const growlEl = new Audio('assets/audio/dog_boss_growl.mp3');
         growlEl.preload = 'auto';
         this.preloadedHtmlGrowl = growlEl;
       }
       if (!this.dogBarkRawBuffer && typeof fetch === 'function') {
-        fetch('/assets/audio/frenzy_dogs_4s.mp3')
+        fetch('assets/audio/frenzy_dogs_4s.mp3')
           .then(res => (res.ok ? res.arrayBuffer() : null))
           .then(buf => {
             if (buf) {
@@ -291,7 +291,7 @@ class SoundManager {
           .catch(() => {});
       }
       if (!this.dogGrowlRawBuffer && typeof fetch === 'function') {
-        fetch('/assets/audio/dog_boss_growl.mp3')
+        fetch('assets/audio/dog_boss_growl.mp3')
           .then(res => (res.ok ? res.arrayBuffer() : null))
           .then(buf => {
             if (buf) {
@@ -348,12 +348,12 @@ class SoundManager {
     try {
       if (typeof window === 'undefined') return;
       if (!this.preloadedHtmlHeadshot && typeof Audio !== 'undefined') {
-        const hsEl = new Audio('/assets/audio/headshot.mp3');
+        const hsEl = new Audio('assets/audio/headshot.mp3');
         hsEl.preload = 'auto';
         this.preloadedHtmlHeadshot = hsEl;
       }
       if (!this.headshotRawBuffer && typeof fetch === 'function') {
-        fetch('/assets/audio/headshot.mp3')
+        fetch('assets/audio/headshot.mp3')
           .then(res => (res.ok ? res.arrayBuffer() : null))
           .then(buf => {
             if (buf) {
@@ -420,12 +420,12 @@ class SoundManager {
     try {
       if (typeof window === 'undefined') return;
       if (!this.preloadedHtmlArmTear && typeof Audio !== 'undefined') {
-        const tearEl = new Audio('/assets/audio/flesh_tear.mp3');
+        const tearEl = new Audio('assets/audio/flesh_tear.mp3');
         tearEl.preload = 'auto';
         this.preloadedHtmlArmTear = tearEl;
       }
       if (!this.armTearRawBuffer && typeof fetch === 'function') {
-        fetch('/assets/audio/flesh_tear.mp3')
+        fetch('assets/audio/flesh_tear.mp3')
           .then(res => (res.ok ? res.arrayBuffer() : null))
           .then(buf => {
             if (buf) {
@@ -489,12 +489,12 @@ class SoundManager {
     try {
       if (typeof window === 'undefined') return;
       if (!this.preloadedHtmlBloodFlowStart && typeof Audio !== 'undefined') {
-        const bfEl = new Audio('/assets/audio/blood_start.mp3');
+        const bfEl = new Audio('assets/audio/blood_start.mp3');
         bfEl.preload = 'auto';
         this.preloadedHtmlBloodFlowStart = bfEl;
       }
       if (!this.bloodFlowStartRawBuffer && typeof fetch === 'function') {
-        fetch('/assets/audio/blood_start.mp3')
+        fetch('assets/audio/blood_start.mp3')
           .then(res => (res.ok ? res.arrayBuffer() : null))
           .then(buf => {
             if (buf) {
@@ -558,12 +558,12 @@ class SoundManager {
     try {
       if (typeof window === 'undefined') return;
       if (!this.preloadedHtmlBloodFlowLoop && typeof Audio !== 'undefined') {
-        const bgEl = new Audio('/assets/audio/blood_loop.mp3');
+        const bgEl = new Audio('assets/audio/blood_loop.mp3');
         bgEl.preload = 'auto';
         this.preloadedHtmlBloodFlowLoop = bgEl;
       }
       if (!this.bloodFlowLoopRawBuffer && typeof fetch === 'function') {
-        fetch('/assets/audio/blood_loop.mp3')
+        fetch('assets/audio/blood_loop.mp3')
           .then(res => (res.ok ? res.arrayBuffer() : null))
           .then(buf => {
             if (buf) {
@@ -627,22 +627,22 @@ class SoundManager {
     try {
       if (typeof window === 'undefined') return;
       if (!this.preloadedHtmlPkcFire && typeof Audio !== 'undefined') {
-        const fireEl = new Audio('/assets/audio/pkc_fire.mp3');
+        const fireEl = new Audio('assets/audio/pkc_fire.mp3');
         fireEl.preload = 'auto';
         this.preloadedHtmlPkcFire = fireEl;
       }
       if (!this.preloadedHtmlPkcCasings && typeof Audio !== 'undefined') {
-        const casingsEl = new Audio('/assets/audio/pkc_casings.mp3');
+        const casingsEl = new Audio('assets/audio/pkc_casings.mp3');
         casingsEl.preload = 'auto';
         this.preloadedHtmlPkcCasings = casingsEl;
       }
       if (!this.preloadedHtmlPkcReload && typeof Audio !== 'undefined') {
-        const reloadEl = new Audio('/assets/audio/pkc_reload.mp3');
+        const reloadEl = new Audio('assets/audio/pkc_reload.mp3');
         reloadEl.preload = 'auto';
         this.preloadedHtmlPkcReload = reloadEl;
       }
       if (!this.pkcFireRawBuffer && typeof fetch === 'function') {
-        fetch('/assets/audio/pkc_fire.mp3')
+        fetch('assets/audio/pkc_fire.mp3')
           .then(res => (res.ok ? res.arrayBuffer() : null))
           .then(buf => {
             if (buf) {
@@ -653,7 +653,7 @@ class SoundManager {
           .catch(() => {});
       }
       if (!this.pkcCasingsRawBuffer && typeof fetch === 'function') {
-        fetch('/assets/audio/pkc_casings.mp3')
+        fetch('assets/audio/pkc_casings.mp3')
           .then(res => (res.ok ? res.arrayBuffer() : null))
           .then(buf => {
             if (buf) {
@@ -664,7 +664,7 @@ class SoundManager {
           .catch(() => {});
       }
       if (!this.pkcReloadRawBuffer && typeof fetch === 'function') {
-        fetch('/assets/audio/pkc_reload.mp3')
+        fetch('assets/audio/pkc_reload.mp3')
           .then(res => (res.ok ? res.arrayBuffer() : null))
           .then(buf => {
             if (buf) {
@@ -818,7 +818,7 @@ class SoundManager {
     try {
       if (typeof window === 'undefined') return;
       if (!this.mp40RawBuffer && typeof fetch === 'function') {
-        fetch('/assets/audio/mp40_fire.mp3')
+        fetch('assets/audio/mp40_fire.mp3')
           .then(res => (res.ok ? res.arrayBuffer() : null))
           .then(buf => {
             if (buf) {
@@ -870,7 +870,7 @@ class SoundManager {
     try {
       if (typeof window === 'undefined') return;
       if (!this.mp40ReloadRawBuffer && typeof fetch === 'function') {
-        fetch('/assets/audio/mp40_reload.mp3')
+        fetch('assets/audio/mp40_reload.mp3')
           .then(res => (res.ok ? res.arrayBuffer() : null))
           .then(buf => {
             if (buf) {
@@ -921,12 +921,12 @@ class SoundManager {
     try {
       if (typeof window === 'undefined') return;
       if (!this.preloadedHtmlNailGun && typeof Audio !== 'undefined') {
-        const ngEl = new Audio('/assets/audio/nail_gun_fire.mp3');
+        const ngEl = new Audio('assets/audio/nail_gun_fire.mp3');
         ngEl.preload = 'auto';
         this.preloadedHtmlNailGun = ngEl;
       }
       if (!this.nailGunRawBuffer && typeof fetch === 'function') {
-        fetch('/assets/audio/nail_gun_fire.mp3')
+        fetch('assets/audio/nail_gun_fire.mp3')
           .then(res => (res.ok ? res.arrayBuffer() : null))
           .then(buf => {
             if (buf) {
@@ -978,23 +978,23 @@ class SoundManager {
       if (typeof window === 'undefined') return;
       if (typeof Audio !== 'undefined') {
         if (!this.preloadedHtmlShotgunFire) {
-          const el = new Audio('/assets/audio/shotgun_fire.mp3');
+          const el = new Audio('assets/audio/shotgun_fire.mp3');
           el.preload = 'auto';
           this.preloadedHtmlShotgunFire = el;
         }
         if (!this.preloadedHtmlShotgunShell) {
-          const sEl = new Audio('/assets/audio/shotgun_shell.mp3');
+          const sEl = new Audio('assets/audio/shotgun_shell.mp3');
           sEl.preload = 'auto';
           this.preloadedHtmlShotgunShell = sEl;
         }
         if (!this.preloadedHtmlShotgunReload) {
-          const rEl = new Audio('/assets/audio/shotgun_reload.mp3');
+          const rEl = new Audio('assets/audio/shotgun_reload.mp3');
           rEl.preload = 'auto';
           this.preloadedHtmlShotgunReload = rEl;
         }
       }
       if (!this.shotgunFireRawBuffer && typeof fetch === 'function') {
-        fetch('/assets/audio/shotgun_fire.mp3')
+        fetch('assets/audio/shotgun_fire.mp3')
           .then(res => (res.ok ? res.arrayBuffer() : null))
           .then(buf => {
             if (buf) {
@@ -1005,7 +1005,7 @@ class SoundManager {
           .catch(() => {});
       }
       if (!this.shotgunShellRawBuffer && typeof fetch === 'function') {
-        fetch('/assets/audio/shotgun_shell.mp3')
+        fetch('assets/audio/shotgun_shell.mp3')
           .then(res => (res.ok ? res.arrayBuffer() : null))
           .then(buf => {
             if (buf) {
@@ -1016,7 +1016,7 @@ class SoundManager {
           .catch(() => {});
       }
       if (!this.shotgunReloadRawBuffer && typeof fetch === 'function') {
-        fetch('/assets/audio/shotgun_reload.mp3')
+        fetch('assets/audio/shotgun_reload.mp3')
           .then(res => (res.ok ? res.arrayBuffer() : null))
           .then(buf => {
             if (buf) {
@@ -1132,18 +1132,18 @@ class SoundManager {
       if (typeof window === 'undefined') return;
       if (typeof Audio !== 'undefined') {
         if (!this.preloadedHtmlAwmFire) {
-          const el = new Audio('/assets/audio/awm_fire.mp3');
+          const el = new Audio('assets/audio/awm_fire.mp3');
           el.preload = 'auto';
           this.preloadedHtmlAwmFire = el;
         }
         if (!this.preloadedHtmlAwmBolt) {
-          const bEl = new Audio('/assets/audio/awm_bolt.mp3');
+          const bEl = new Audio('assets/audio/awm_bolt.mp3');
           bEl.preload = 'auto';
           this.preloadedHtmlAwmBolt = bEl;
         }
       }
       if (!this.awmFireRawBuffer && typeof fetch === 'function') {
-        fetch('/assets/audio/awm_fire.mp3')
+        fetch('assets/audio/awm_fire.mp3')
           .then(res => (res.ok ? res.arrayBuffer() : null))
           .then(buf => {
             if (buf) {
@@ -1154,7 +1154,7 @@ class SoundManager {
           .catch(() => {});
       }
       if (!this.awmBoltRawBuffer && typeof fetch === 'function') {
-        fetch('/assets/audio/awm_bolt.mp3')
+        fetch('assets/audio/awm_bolt.mp3')
           .then(res => (res.ok ? res.arrayBuffer() : null))
           .then(buf => {
             if (buf) {
@@ -1238,18 +1238,18 @@ class SoundManager {
       if (typeof window === 'undefined') return;
       if (typeof Audio !== 'undefined') {
         if (!this.preloadedHtmlMagnumFire) {
-          const el = new Audio('/assets/audio/magnum_fire.mp3');
+          const el = new Audio('assets/audio/magnum_fire.mp3');
           el.preload = 'auto';
           this.preloadedHtmlMagnumFire = el;
         }
         if (!this.preloadedHtmlMagnumCasings) {
-          const cEl = new Audio('/assets/audio/magnum_casings.mp3');
+          const cEl = new Audio('assets/audio/magnum_casings.mp3');
           cEl.preload = 'auto';
           this.preloadedHtmlMagnumCasings = cEl;
         }
       }
       if (!this.magnumFireRawBuffer && typeof fetch === 'function') {
-        fetch('/assets/audio/magnum_fire.mp3')
+        fetch('assets/audio/magnum_fire.mp3')
           .then(res => (res.ok ? res.arrayBuffer() : null))
           .then(buf => {
             if (buf) {
@@ -1260,7 +1260,7 @@ class SoundManager {
           .catch(() => {});
       }
       if (!this.magnumCasingsRawBuffer && typeof fetch === 'function') {
-        fetch('/assets/audio/magnum_casings.mp3')
+        fetch('assets/audio/magnum_casings.mp3')
           .then(res => (res.ok ? res.arrayBuffer() : null))
           .then(buf => {
             if (buf) {
@@ -1343,13 +1343,13 @@ class SoundManager {
     try {
       if (typeof window === 'undefined') return;
       if (!this.preloadedHtmlFlamethrower && typeof Audio !== 'undefined') {
-        const el = new Audio('/assets/audio/flamethrower_fire.mp3');
+        const el = new Audio('assets/audio/flamethrower_fire.mp3');
         el.preload = 'auto';
         el.loop = true;
         this.preloadedHtmlFlamethrower = el;
       }
       if (!this.flamethrowerRawBuffer && typeof fetch === 'function') {
-        fetch('/assets/audio/flamethrower_fire.mp3')
+        fetch('assets/audio/flamethrower_fire.mp3')
           .then(res => (res.ok ? res.arrayBuffer() : null))
           .then(buf => {
             if (buf) {
@@ -1387,12 +1387,12 @@ class SoundManager {
     try {
       if (typeof window === 'undefined') return;
       if (!this.preloadedHtmlWorkshopHammer && typeof Audio !== 'undefined') {
-        const el = new Audio('/assets/audio/workshop_hammer.mp3');
+        const el = new Audio('assets/audio/workshop_hammer.mp3');
         el.preload = 'auto';
         this.preloadedHtmlWorkshopHammer = el;
       }
       if (!this.workshopHammerRawBuffer && typeof fetch === 'function') {
-        fetch('/assets/audio/workshop_hammer.mp3')
+        fetch('assets/audio/workshop_hammer.mp3')
           .then(res => (res.ok ? res.arrayBuffer() : null))
           .then(buf => {
             if (buf) {
@@ -1443,7 +1443,7 @@ class SoundManager {
     try {
       if (typeof window === 'undefined') return;
       if (!this.zombieEatingRawBuffer && typeof fetch === 'function') {
-        fetch('/assets/audio/zombie_eating.mp3')
+        fetch('assets/audio/zombie_eating.mp3')
           .then(res => (res.ok ? res.arrayBuffer() : null))
           .then(buf => {
             if (buf) {
@@ -1484,7 +1484,7 @@ class SoundManager {
     try {
       if (typeof window === 'undefined') return;
       if (!this.zombieHordeRawBuffer && typeof fetch === 'function') {
-        fetch('/assets/audio/zombie_horde_ambient.mp3')
+        fetch('assets/audio/zombie_horde_ambient.mp3')
           .then(res => (res.ok ? res.arrayBuffer() : null))
           .then(buf => {
             if (buf) {
@@ -2090,7 +2090,7 @@ class SoundManager {
       if (this.preloadedHtmlShotgunReload || typeof Audio !== 'undefined') {
         const el = this.preloadedHtmlShotgunReload
           ? (this.preloadedHtmlShotgunReload.cloneNode(true) as HTMLAudioElement)
-          : new Audio('/assets/audio/shotgun_reload.mp3');
+          : new Audio('assets/audio/shotgun_reload.mp3');
         el.playbackRate = rate;
         el.volume = Math.max(0, Math.min(1, this.volume * this.sfxVolume));
         el.currentTime = 0;
@@ -2790,7 +2790,7 @@ class SoundManager {
     this.decodePkcFireBuffer();
     if (!this.activePkcFireHtml && typeof Audio !== 'undefined') {
       try {
-        const el = new Audio('/assets/audio/pkc_fire.mp3');
+        const el = new Audio('assets/audio/pkc_fire.mp3');
         el.volume = Math.max(0, Math.min(1, this.volume * this.sfxVolume * 0.62));
         el.loop = true;
         el.currentTime = 0;
@@ -2913,7 +2913,7 @@ class SoundManager {
     this.decodePkcCasingsBuffer();
     if (!this.activePkcCasingsHtml && typeof Audio !== 'undefined') {
       try {
-        const el = new Audio('/assets/audio/pkc_casings.mp3');
+        const el = new Audio('assets/audio/pkc_casings.mp3');
         el.volume = Math.max(0, Math.min(1, this.volume * this.sfxVolume * 0.55));
         el.loop = true;
         el.currentTime = 0;
@@ -3026,7 +3026,7 @@ class SoundManager {
 
     try {
       if (typeof Audio !== 'undefined') {
-        const el = new Audio('/assets/audio/pkc_reload.mp3');
+        const el = new Audio('assets/audio/pkc_reload.mp3');
         el.volume = Math.max(0, Math.min(1, this.volume * this.sfxVolume));
         el.currentTime = 0;
         el.onended = () => {
@@ -3092,7 +3092,7 @@ class SoundManager {
 
     try {
       if (typeof Audio !== 'undefined') {
-        const el = new Audio('/assets/audio/mp40_reload.mp3');
+        const el = new Audio('assets/audio/mp40_reload.mp3');
         el.volume = Math.max(0, Math.min(1, this.volume * this.sfxVolume));
         el.currentTime = 0;
         el.onended = () => {
@@ -3246,7 +3246,7 @@ class SoundManager {
     // Immediate HTMLAudio fallback if buffer hasn't finished decoding yet
     try {
       if (typeof Audio !== 'undefined') {
-        const el = new Audio('/assets/audio/headshot.mp3');
+        const el = new Audio('assets/audio/headshot.mp3');
         el.volume = Math.max(0, Math.min(1, this.volume * this.sfxVolume));
         el.currentTime = 0;
         el.play().catch(() => {});
@@ -4104,7 +4104,7 @@ class SoundManager {
 
     if (typeof Audio !== 'undefined' && !this.zombieEatingHtmlAudio) {
       try {
-        const el = new Audio('/assets/audio/zombie_eating.mp3');
+        const el = new Audio('assets/audio/zombie_eating.mp3');
         el.loop = true;
         el.volume = Math.max(0, Math.min(1, this.volume * this.sfxVolume * 0.90));
         el.play().catch(() => {});
@@ -5066,7 +5066,7 @@ class SoundManager {
 
     try {
       if (typeof Audio !== 'undefined') {
-        const el = new Audio('/assets/audio/flesh_tear.mp3');
+        const el = new Audio('assets/audio/flesh_tear.mp3');
         el.volume = Math.max(0, Math.min(1, this.volume * this.sfxVolume));
         el.currentTime = 0;
         el.play().catch(() => {});
@@ -5121,12 +5121,12 @@ class SoundManager {
 
     if (introDurationSec === 0 && typeof Audio !== 'undefined') {
       try {
-        const introEl = new Audio('/assets/audio/blood_start.mp3');
+        const introEl = new Audio('assets/audio/blood_start.mp3');
         introEl.volume = Math.max(0, Math.min(1, this.volume * this.sfxVolume * 0.28));
         introEl.currentTime = 0;
         introEl.onended = () => {
           if (this.activeBloodFlowHtmlAudio === introEl && this.isBloodFlowLoopActive && !this.isMuted && !this.bloodFlowLoopSource) {
-            const loopEl = new Audio('/assets/audio/blood_loop.mp3');
+            const loopEl = new Audio('assets/audio/blood_loop.mp3');
             loopEl.volume = Math.max(0, Math.min(1, this.volume * this.sfxVolume * 0.22));
             loopEl.loop = true;
             loopEl.currentTime = 0;
@@ -5187,7 +5187,7 @@ class SoundManager {
         this.bloodFlowFallbackTimer = setTimeout(() => {
           this.bloodFlowFallbackTimer = null;
           if (!this.isBloodFlowLoopActive || this.isMuted || this.bloodFlowLoopSource) return;
-          const loopEl = new Audio('/assets/audio/blood_loop.mp3');
+          const loopEl = new Audio('assets/audio/blood_loop.mp3');
           loopEl.volume = Math.max(0, Math.min(1, this.volume * this.sfxVolume * 0.24));
           loopEl.loop = true;
           loopEl.currentTime = 0;
@@ -5422,7 +5422,7 @@ class SoundManager {
       try {
         const el = this.preloadedHtmlWorkshopHammer
           ? (this.preloadedHtmlWorkshopHammer.cloneNode() as HTMLAudioElement)
-          : new Audio('/assets/audio/workshop_hammer.mp3');
+          : new Audio('assets/audio/workshop_hammer.mp3');
         el.volume = Math.min(1, this.volume * this.sfxVolume);
         el.play().catch(() => {});
         return;
@@ -5436,13 +5436,13 @@ class SoundManager {
     try {
       if (typeof window === 'undefined') return;
       if (!this.preloadedHtmlWomanCrying && typeof Audio !== 'undefined') {
-        const el = new Audio('/assets/audio/woman_boss_crying.mp3');
+        const el = new Audio('assets/audio/woman_boss_crying.mp3');
         el.preload = 'auto';
         el.loop = true;
         this.preloadedHtmlWomanCrying = el;
       }
       if (!this.womanCryingRawBuffer && typeof fetch === 'function') {
-        fetch('/assets/audio/woman_boss_crying.mp3')
+        fetch('assets/audio/woman_boss_crying.mp3')
           .then(res => (res.ok ? res.arrayBuffer() : null))
           .then(buf => {
             if (buf) {
@@ -5509,7 +5509,7 @@ class SoundManager {
 
     if (typeof Audio !== 'undefined') {
       try {
-        const el = this.preloadedHtmlWomanCrying || new Audio('/assets/audio/woman_boss_crying.mp3');
+        const el = this.preloadedHtmlWomanCrying || new Audio('assets/audio/woman_boss_crying.mp3');
         el.loop = true;
         el.currentTime = 0;
         el.volume = Math.max(0, Math.min(1, this.volume * this.sfxVolume * 0.9));
@@ -5555,12 +5555,12 @@ class SoundManager {
     try {
       if (typeof window === 'undefined') return;
       if (!this.preloadedHtmlArmoredStruggle && typeof Audio !== 'undefined') {
-        const el = new Audio('/assets/audio/armored_struggle.mp3');
+        const el = new Audio('assets/audio/armored_struggle.mp3');
         el.preload = 'auto';
         this.preloadedHtmlArmoredStruggle = el;
       }
       if (!this.armoredStruggleRawBuffer && typeof fetch === 'function') {
-        fetch('/assets/audio/armored_struggle.mp3')
+        fetch('assets/audio/armored_struggle.mp3')
           .then(res => (res.ok ? res.arrayBuffer() : null))
           .then(buf => {
             if (buf) {
@@ -5618,7 +5618,7 @@ class SoundManager {
 
     if (typeof Audio !== 'undefined') {
       try {
-        const el = this.preloadedHtmlArmoredStruggle || new Audio('/assets/audio/armored_struggle.mp3');
+        const el = this.preloadedHtmlArmoredStruggle || new Audio('assets/audio/armored_struggle.mp3');
         el.currentTime = 0;
         el.volume = Math.max(0, Math.min(1, this.volume * this.sfxVolume * 1.0));
         el.play().catch(() => {});
@@ -5662,12 +5662,12 @@ class SoundManager {
     try {
       if (typeof window === 'undefined') return;
       if (!this.preloadedHtmlArmoredBloodPour && typeof Audio !== 'undefined') {
-        const el = new Audio('/assets/audio/armored_blood_pour.mp3');
+        const el = new Audio('assets/audio/armored_blood_pour.mp3');
         el.preload = 'auto';
         this.preloadedHtmlArmoredBloodPour = el;
       }
       if (!this.armoredBloodPourRawBuffer && typeof fetch === 'function') {
-        fetch('/assets/audio/armored_blood_pour.mp3')
+        fetch('assets/audio/armored_blood_pour.mp3')
           .then(res => (res.ok ? res.arrayBuffer() : null))
           .then(buf => {
             if (buf) {
@@ -5736,7 +5736,7 @@ class SoundManager {
 
     if (typeof Audio !== 'undefined') {
       try {
-        const el = this.preloadedHtmlArmoredBloodPour || new Audio('/assets/audio/armored_blood_pour.mp3');
+        const el = this.preloadedHtmlArmoredBloodPour || new Audio('assets/audio/armored_blood_pour.mp3');
         el.currentTime = 0;
         el.volume = Math.max(0, Math.min(1, this.volume * this.sfxVolume * 1.0));
         el.play().catch(() => {});
@@ -5780,12 +5780,12 @@ class SoundManager {
     try {
       if (typeof window === 'undefined') return;
       if (!this.preloadedHtmlArmoredSqueezeScream && typeof Audio !== 'undefined') {
-        const el = new Audio('/assets/audio/armored_squeeze_scream.mp3');
+        const el = new Audio('assets/audio/armored_squeeze_scream.mp3');
         el.preload = 'auto';
         this.preloadedHtmlArmoredSqueezeScream = el;
       }
       if (!this.armoredSqueezeScreamRawBuffer && typeof fetch === 'function') {
-        fetch('/assets/audio/armored_squeeze_scream.mp3')
+        fetch('assets/audio/armored_squeeze_scream.mp3')
           .then(res => (res.ok ? res.arrayBuffer() : null))
           .then(buf => {
             if (buf) {
@@ -5854,7 +5854,7 @@ class SoundManager {
 
     if (typeof Audio !== 'undefined') {
       try {
-        const el = this.preloadedHtmlArmoredSqueezeScream || new Audio('/assets/audio/armored_squeeze_scream.mp3');
+        const el = this.preloadedHtmlArmoredSqueezeScream || new Audio('assets/audio/armored_squeeze_scream.mp3');
         el.currentTime = 0;
         el.volume = Math.max(0, Math.min(1, this.volume * this.sfxVolume * 0.92));
         el.play().catch(() => {});
@@ -5898,12 +5898,12 @@ class SoundManager {
     try {
       if (typeof window === 'undefined') return;
       if (!this.preloadedHtmlFinalBossLaugh && typeof Audio !== 'undefined') {
-        const el = new Audio('/assets/audio/final_boss_laugh.mp3');
+        const el = new Audio('assets/audio/final_boss_laugh.mp3');
         el.preload = 'auto';
         this.preloadedHtmlFinalBossLaugh = el;
       }
       if (!this.finalBossLaughRawBuffer && typeof fetch === 'function') {
-        fetch('/assets/audio/final_boss_laugh.mp3')
+        fetch('assets/audio/final_boss_laugh.mp3')
           .then(res => (res.ok ? res.arrayBuffer() : null))
           .then(buf => {
             if (buf) {
@@ -5972,7 +5972,7 @@ class SoundManager {
 
     if (typeof Audio !== 'undefined') {
       try {
-        const el = this.preloadedHtmlFinalBossLaugh || new Audio('/assets/audio/final_boss_laugh.mp3');
+        const el = this.preloadedHtmlFinalBossLaugh || new Audio('assets/audio/final_boss_laugh.mp3');
         el.currentTime = 0;
         el.volume = Math.max(0, Math.min(1, this.volume * this.sfxVolume * 1.0));
         el.play().catch(() => {});
@@ -6651,12 +6651,12 @@ class SoundManager {
     try {
       if (typeof window === 'undefined') return;
       if (!this.preloadedHtmlMuscularBossLaugh && typeof Audio !== 'undefined') {
-        const el = new Audio('/assets/audio/muscular_boss_laugh.mp3');
+        const el = new Audio('assets/audio/muscular_boss_laugh.mp3');
         el.preload = 'auto';
         this.preloadedHtmlMuscularBossLaugh = el;
       }
       if (!this.muscularBossLaughRawBuffer && typeof fetch === 'function') {
-        fetch('/assets/audio/muscular_boss_laugh.mp3')
+        fetch('assets/audio/muscular_boss_laugh.mp3')
           .then(res => (res.ok ? res.arrayBuffer() : null))
           .then(buf => {
             if (buf) {
@@ -6757,7 +6757,7 @@ class SoundManager {
 
     if (typeof Audio !== 'undefined') {
       try {
-        const el = this.preloadedHtmlMuscularBossLaugh || new Audio('/assets/audio/muscular_boss_laugh.mp3');
+        const el = this.preloadedHtmlMuscularBossLaugh || new Audio('assets/audio/muscular_boss_laugh.mp3');
         el.currentTime = 0;
         el.volume = Math.max(0, Math.min(1, this.volume * this.sfxVolume * 1.0));
         el.play().catch(() => {});

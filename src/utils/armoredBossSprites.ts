@@ -1,11 +1,11 @@
 import { Language, ZombieEntity } from '../types/game';
 
-const HUMAN_ARMORED_SRC = '/assets/aistudio/1795459513424_2a0ee424.jpg';
-const HALF_ZOMBIE_ARMORED_SRC = '/assets/aistudio/1795459825384_f690c055.jpg';
-const SWAT_ZOMBIE_SRC = '/assets/aistudio/1795970449442_2f9044fa.jpg';
-const FINAL_BOSS_ZERO_SRC = '/assets/sprites/final_boss_zero.png';
-const FINAL_BOSS_GRAB_ARM_SRC = '/assets/sprites/final_boss_grab_arm.png';
-const FINAL_BOSS_RIP_ARM_SRC = '/assets/sprites/final_boss_rip_arm.png';
+const HUMAN_ARMORED_SRC = 'assets/aistudio/1795459513424_2a0ee424.jpg';
+const HALF_ZOMBIE_ARMORED_SRC = 'assets/aistudio/1795459825384_f690c055.jpg';
+const SWAT_ZOMBIE_SRC = 'assets/aistudio/1795970449442_2f9044fa.jpg';
+const FINAL_BOSS_ZERO_SRC = 'assets/sprites/final_boss_zero.png';
+const FINAL_BOSS_GRAB_ARM_SRC = 'assets/sprites/final_boss_grab_arm.png';
+const FINAL_BOSS_RIP_ARM_SRC = 'assets/sprites/final_boss_rip_arm.png';
 
 const ARMORED_RAW_W = 1376;
 const ARMORED_RAW_H = 768;

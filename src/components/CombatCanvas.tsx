@@ -78,7 +78,7 @@ if (typeof window !== 'undefined') {
 let preloadedSupermarketBgImg: HTMLImageElement | null = null;
 let cachedSupermarketBgCanvas: HTMLCanvasElement | null = null;
 let cachedWindowForegroundCanvas: HTMLCanvasElement | null = null;
-const WINDOW_STREET_VISTA_PATH = '/assets/sprites/window_street_vista.png';
+const WINDOW_STREET_VISTA_PATH = 'assets/sprites/window_street_vista.png';
 let windowStreetVistaImg: HTMLImageElement | null = null;
 
 type NightWeatherType = 'light_rain' | 'heavy_storm' | 'fog' | 'dust_storm';
@@ -184,10 +184,10 @@ interface RageWindowShadowState {
   durationMs: number;
 }
 
-const WATCHER_FRONT_PATH = '/assets/sprites/mysterious_watcher_combat.png';
-const WATCHER_RIGHT_PATH = '/assets/sprites/mysterious_watcher_right_combat.png';
-const WATCHER_LEFT_PATH = '/assets/sprites/mysterious_watcher_left_combat.png';
-const ISAAC_SEATED_CRYING_PATH = '/assets/aistudio/1796220095599_1d8c94af.jpg';
+const WATCHER_FRONT_PATH = 'assets/sprites/mysterious_watcher_combat.png';
+const WATCHER_RIGHT_PATH = 'assets/sprites/mysterious_watcher_right_combat.png';
+const WATCHER_LEFT_PATH = 'assets/sprites/mysterious_watcher_left_combat.png';
+const ISAAC_SEATED_CRYING_PATH = 'assets/aistudio/1796220095599_1d8c94af.jpg';
 
 const WATCHER_FRONT_W = 60;
 const WATCHER_FRONT_H = 148;
@@ -1727,9 +1727,9 @@ function drawSupermarketEnvironment(
   ctx.fillRect(0, 0, 260, 200);
 }
 
-const SPAWN_DOOR_WING_PATH = '/assets/sprites/spawn_door_wing.png';
-const SPAWN_DOOR_HEADER_PATH = '/assets/sprites/spawn_door_header.png';
-const SPAWN_DOOR_THRESHOLD_PATH = '/assets/sprites/spawn_door_threshold.png';
+const SPAWN_DOOR_WING_PATH = 'assets/sprites/spawn_door_wing.png';
+const SPAWN_DOOR_HEADER_PATH = 'assets/sprites/spawn_door_header.png';
+const SPAWN_DOOR_THRESHOLD_PATH = 'assets/sprites/spawn_door_threshold.png';
 let spawnDoorWingImg: HTMLImageElement | null = null;
 let spawnDoorHeaderImg: HTMLImageElement | null = null;
 let spawnDoorThresholdImg: HTMLImageElement | null = null;
@@ -2000,10 +2000,10 @@ function drawSupermarketBarricade(
   ctx.restore();
 }
 
-const HERO_SPRITE_PATH = '/assets/sprites/hero_survivor_v2.png';
-const ACID_SPRAYER_SPRITE_PATH = '/assets/sprites/acid_neutralizer_sprayer.png';
-const SHAHD_SPRITE_PATH = '/assets/sprites/shahd_pharmacist.png';
-const BARAQ_SPRITE_PATH = '/assets/sprites/baraq_security.png';
+const HERO_SPRITE_PATH = 'assets/sprites/hero_survivor_v2.png';
+const ACID_SPRAYER_SPRITE_PATH = 'assets/sprites/acid_neutralizer_sprayer.png';
+const SHAHD_SPRITE_PATH = 'assets/sprites/shahd_pharmacist.png';
+const BARAQ_SPRITE_PATH = 'assets/sprites/baraq_security.png';
 const HERO_SPRITE_W = 90;
 const HERO_SPRITE_H = 192;
 const SHAHD_SPRITE_W = 96;
@@ -4260,9 +4260,9 @@ function drawHeroCharacter(
 
 // Preload the 3 exact pixel art zombie sprites and pre-scale into compact 2x offscreen canvases (~9x faster per-frame draw)
 const ZOMBIE_SPRITE_PATHS = [
-  '/assets/sprites/zombie_suit.png',
-  '/assets/sprites/zombie_tracksuit.png',
-  '/assets/sprites/zombie_hoodie.png'
+  'assets/sprites/zombie_suit.png',
+  'assets/sprites/zombie_tracksuit.png',
+  'assets/sprites/zombie_hoodie.png'
 ];
 
 interface ZombieSpriteMeta {
@@ -4310,13 +4310,13 @@ if (typeof window !== 'undefined') {
 
 // Preload crisp high-clarity box-sampled combat sprites per WeaponId (ensures each held weapon always uses its exact own image)
 const WEAPON_COMBAT_SPRITE_PATHS: Partial<Record<WeaponId, string>> = {
-  pkc: '/assets/sprites/pkc_combat.png',
-  mp40: '/assets/sprites/mp40_combat.png',
-  nail_gun: '/assets/sprites/nail_gun_combat.png',
-  shotgun: '/assets/sprites/shotgun_combat.png',
-  awm: '/assets/sprites/awm_combat.png',
-  magnum: '/assets/sprites/magnum_combat.png',
-  flamethrower: '/assets/sprites/flamethrower_combat.png'
+  pkc: 'assets/sprites/pkc_combat.png',
+  mp40: 'assets/sprites/mp40_combat.png',
+  nail_gun: 'assets/sprites/nail_gun_combat.png',
+  shotgun: 'assets/sprites/shotgun_combat.png',
+  awm: 'assets/sprites/awm_combat.png',
+  magnum: 'assets/sprites/magnum_combat.png',
+  flamethrower: 'assets/sprites/flamethrower_combat.png'
 };
 const weaponCombatSpriteImgs: Partial<Record<WeaponId, HTMLImageElement>> = {};
 let pkcSpriteImg: HTMLImageElement | null = null;
@@ -4346,8 +4346,8 @@ if (typeof window !== 'undefined') {
 // Preload both exact 100% pixel-art Fat Zombie sprites (Butcher Apron & Suit Manager)
 // Cached 1:1 on offscreen canvases with imageSmoothingEnabled = false for zero filter/smoothing overhead
 const FAT_ZOMBIE_SPRITE_PATHS = [
-  '/assets/sprites/fat_butcher.png',
-  '/assets/sprites/fat_suit.png'
+  'assets/sprites/fat_butcher.png',
+  'assets/sprites/fat_suit.png'
 ];
 
 interface FatZombieSpriteMeta {
@@ -4508,7 +4508,7 @@ if (typeof window !== 'undefined') {
 }
 
 // Preload exact 100% pixel-art Spitter Zombie sprite (PRISONER X-42) — zero filter, zero smoothing
-const SPITTER_SPRITE_PATH = '/assets/sprites/spitter_zombie.png?v=8';
+const SPITTER_SPRITE_PATH = 'assets/sprites/spitter_zombie.png?v=8';
 const SPITTER_SPRITE_W = 42;
 const SPITTER_SPRITE_H = 78;
 const SPITTER_NECK_Y = 23;
@@ -4560,7 +4560,7 @@ if (typeof window !== 'undefined') {
 // Preload exact 100% pixel-art First Boss sprite (Glutton Boss)
 // Cached 1:1 on offscreen canvases with imageSmoothingEnabled = false (no filter, no smoothing)
 // Cleanly separated into articulated pixel layers: Torso/Head/Arm, Back Leg, Front Leg, and Living Hanging Tongue
-const BOSS_GLUTTON_SPRITE_PATH = '/assets/sprites/boss_glutton.png';
+const BOSS_GLUTTON_SPRITE_PATH = 'assets/sprites/boss_glutton.png';
 const BOSS_GLUTTON_META = {
   w: 224,
   h: 182,
@@ -4869,7 +4869,7 @@ if (typeof window !== 'undefined') {
 // (NO soft filter / NO blur / NO anti-aliasing halos)
 // Left Head: كلب الكيمياوي | Mid Head: كلب الزمجرة | Right Head: كلب الأعمى
 // ============================================================================
-const BOSS_DOG_SPRITE_PATH = '/assets/sprites/boss_dog_cerberus.png';
+const BOSS_DOG_SPRITE_PATH = 'assets/sprites/boss_dog_cerberus.png';
 const BOSS_DOG_META = {
   w: 168,
   h: 124,
@@ -5405,7 +5405,7 @@ if (typeof window !== 'undefined') {
 // NIGHT 9 SPECIAL BOSS: "زعيمة المرأة" (QUADRUPED CRAWLER WOMAN BOSS)
 // 100% Pure Crisp Pixel Art from /assets/sprites/boss_woman.png (NO smoothing/filter/tint)
 // ============================================================================
-const BOSS_WOMAN_SPRITE_PATH = '/assets/sprites/boss_woman.png';
+const BOSS_WOMAN_SPRITE_PATH = 'assets/sprites/boss_woman.png';
 const BOSS_WOMAN_META = {
   w: 220,
   h: 157
@@ -6091,8 +6091,8 @@ function drawNormalZombieShopper(
 // ============================================================================
 
 const DOG_SPRITE_PATHS = [
-  "/assets/sprites/dog_doberman.png",
-  "/assets/sprites/dog_bulldog.png"
+  "assets/sprites/dog_doberman.png",
+  "assets/sprites/dog_bulldog.png"
 ];
 
 const dogSpriteImgs: (HTMLImageElement | null)[] = [null, null];
@@ -9106,8 +9106,8 @@ function drawWomanBoss(
 // NIGHT 12 SPECIAL BOSS: "زعيم المعضل" (MUSCULAR BOSS) & RBG ("RPG-7")
 // Exact Pixel Art from /assets/aistudio/1795461105306_af247bbb.jpg & 1795460962568_687974ab.jpg
 // ============================================================================
-const BOSS_TWO_ARMS_SPRITE_PATH = '/assets/aistudio/1795461105306_af247bbb.jpg';
-const RPG7_SPRITE_PATH = '/assets/aistudio/1795460962568_687974ab.jpg';
+const BOSS_TWO_ARMS_SPRITE_PATH = 'assets/aistudio/1795461105306_af247bbb.jpg';
+const RPG7_SPRITE_PATH = 'assets/aistudio/1795460962568_687974ab.jpg';
 const TWO_ARMS_RAW_W = 1376;
 const TWO_ARMS_RAW_H = 768;
 const TWO_ARMS_CENTER_X = 670;
@@ -10449,7 +10449,7 @@ const WomanDefeatPortrait: React.FC<{ alt: string }> = ({ alt }) => {
         // Fallback: keep raw image if pixel buffer read is blocked
       }
     };
-    img.src = '/assets/aistudio/1795417817706_ac9b36ed.jpg';
+    img.src = 'assets/aistudio/1795417817706_ac9b36ed.jpg';
   }, []);
   return (
     <canvas
@@ -10483,7 +10483,7 @@ const DOCTOR_CONFESSION_SLIDES: DoctorStorySlide[] = [
     id: 1,
     titleAr: '1. المواجهة وكشف القناع',
     titleEn: '1. The Confrontation & Unmasking',
-    imageSrc: '/assets/aistudio/1795509271503_2d1952bf.jpg',
+    imageSrc: 'assets/aistudio/1795509271503_2d1952bf.jpg',
     cleanWhiteBg: true,
     textAr:
       'تتقدم نحو الدكتور الغامض عند الباب وتواجهه بأسئلة حادة: لماذا كنت تراقبنا؟ ولماذا تساعدنا؟ ولماذا تتنكر بهذه الهيئة، وما علاقتك بكل هذا الهراء؟ ينكسر الدكتور باكياً ويرفع يده لينزع نظارته الشمسية ويبدأ بالحديث...',
@@ -10494,7 +10494,7 @@ const DOCTOR_CONFESSION_SLIDES: DoctorStorySlide[] = [
     id: 2,
     titleAr: '2. الندم وكشف الهوية: دكتور إسحاق',
     titleEn: '2. Remorse & Identity: Dr. Isaac',
-    imageSrc: '/assets/aistudio/1795605476583_10490f42.jpg',
+    imageSrc: 'assets/aistudio/1795605476583_10490f42.jpg',
     cleanWhiteBg: true,
     textAr:
       '«أنزع معطفي وقبعتي أمامك... اسمي الحقيقي هو دكتور إسحاق. أعلم أن لا أحد سيسامحني وأن ما ارتكبته لا يُغتفر؛ فقد كنتُ مجرد أداة وبيدق بيد الحكومة بلا مشاعر، لكن الأهوال التي رأيتها حطمتني وأدركتُ أنني تحوّلتُ إلى وحشٍ وقاتل.»',
@@ -10505,7 +10505,7 @@ const DOCTOR_CONFESSION_SLIDES: DoctorStorySlide[] = [
     id: 3,
     titleAr: '3. جذور الكارثة داخل المختبر السري',
     titleEn: '3. Roots of the Catastrophe Inside the Lab',
-    imageSrc: '/assets/aistudio/1795605627122_7fca2493.jpg',
+    imageSrc: 'assets/aistudio/1795605627122_7fca2493.jpg',
     cleanWhiteBg: false,
     textAr:
       '«تعود بي الذاكرة إلى ذلك المختبر السري تحت الأرض، حيث كنتُ أعمل مع بقية الأطباء على تجارب طبية قاسية ولاإنسانية ضد السجناء الأسرى خلف الزجاج والأقفاص.»',
@@ -29202,18 +29202,18 @@ export const CombatCanvas: React.FC<CombatCanvasProps> = ({
                 <img
                   src={
                     activeWeapon.id === 'pkc'
-                      ? '/assets/sprites/pkc.png'
+                      ? 'assets/sprites/pkc.png'
                       : activeWeapon.id === 'mp40'
-                      ? '/assets/sprites/mp40.png'
+                      ? 'assets/sprites/mp40.png'
                       : activeWeapon.id === 'shotgun'
-                      ? '/assets/sprites/shotgun.png'
+                      ? 'assets/sprites/shotgun.png'
                       : activeWeapon.id === 'awm'
-                      ? '/assets/sprites/awm.png'
+                      ? 'assets/sprites/awm.png'
                       : activeWeapon.id === 'magnum'
-                      ? '/assets/sprites/magnum.png'
+                      ? 'assets/sprites/magnum.png'
                       : activeWeapon.id === 'flamethrower'
-                      ? '/assets/sprites/flamethrower.png'
-                      : '/assets/sprites/nail_gun.png'
+                      ? 'assets/sprites/flamethrower.png'
+                      : 'assets/sprites/nail_gun.png'
                   }
                   alt={activeWeapon.id.toUpperCase()}
                   style={{ imageRendering: 'pixelated' }}
@@ -29272,18 +29272,18 @@ export const CombatCanvas: React.FC<CombatCanvasProps> = ({
                 <img
                   src={
                     secondaryWeapon.id === 'pkc'
-                      ? '/assets/sprites/pkc.png'
+                      ? 'assets/sprites/pkc.png'
                       : secondaryWeapon.id === 'mp40'
-                      ? '/assets/sprites/mp40.png'
+                      ? 'assets/sprites/mp40.png'
                       : secondaryWeapon.id === 'shotgun'
-                      ? '/assets/sprites/shotgun.png'
+                      ? 'assets/sprites/shotgun.png'
                       : secondaryWeapon.id === 'awm'
-                      ? '/assets/sprites/awm.png'
+                      ? 'assets/sprites/awm.png'
                       : secondaryWeapon.id === 'magnum'
-                      ? '/assets/sprites/magnum.png'
+                      ? 'assets/sprites/magnum.png'
                       : secondaryWeapon.id === 'flamethrower'
-                      ? '/assets/sprites/flamethrower.png'
-                      : '/assets/sprites/nail_gun.png'
+                      ? 'assets/sprites/flamethrower.png'
+                      : 'assets/sprites/nail_gun.png'
                   }
                   alt={secondaryWeapon.id.toUpperCase()}
                   style={{ imageRendering: 'pixelated' }}
