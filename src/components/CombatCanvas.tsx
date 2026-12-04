@@ -7825,6 +7825,7 @@ function drawDogBoss(
   let frontRightLift = 0;
   let torsoBreathY = 0;
 
+  let sitFactor = 0;
   if (z.isDying) {
     shakeX = Math.round((Math.random() - 0.5) * 8);
     const collapseP = Math.max(0, 1 - z.deathAnimTimer / 85);
@@ -7852,41 +7853,35 @@ function drawDogBoss(
       walkBob = Math.round(Math.abs(swingA) * 1);
       torsoBreathY = Math.round(Math.cos(stridePhase * 2) * 1);
       bodyTilt = Math.cos(stridePhase * 2) * 0.016;
-    } else if (cinPhase === 'collapse') {
-      const cp = Math.min(1, cinMs / 750);
-      scaleY = 1 - 0.32 * cp;
-      scaleX = 1 + 0.09 * cp;
-      walkBob = Math.round(18 * cp);
-      bodyTilt = 0.08 * cp;
-      hindNearAngle = 0.36 * cp;
-      frontRightAngle = 0.26 * cp;
-      innerLegAngle = -0.38 * cp;
-      frontNearAngle = -0.46 * cp;
-      torsoBreathY = Math.round(Math.sin(currentTime * 0.008) * 1);
+    } else if (cinPhase === 'sitting_waiting' || cinPhase === 'collapse') {
+      sitFactor = (cinPhase === 'collapse' && z.dogSittingWaiting)
+        ? 1
+        : Math.min(1, cinMs / 750);
     } else if (cinPhase === 'spare_walk_away' && cinMs < 800) {
-      const upP = 1 - Math.min(1, cinMs / 800);
-      scaleY = 1 - 0.32 * upP;
-      scaleX = 1 + 0.09 * upP;
-      walkBob = Math.round(18 * upP);
-      hindNearAngle = 0.36 * upP;
-      frontRightAngle = 0.26 * upP;
-      innerLegAngle = -0.38 * upP;
-      frontNearAngle = -0.46 * upP;
+      sitFactor = 1 - Math.min(1, cinMs / 800);
     } else if (cinPhase === 'spare_walk_away') {
       torsoBreathY = Math.round(Math.sin(currentTime * 0.005) * 1);
     } else {
-      scaleY = 0.68;
-      scaleX = 1.09;
-      walkBob = 18;
-      bodyTilt = 0.08;
-      hindNearAngle = 0.36;
-      frontRightAngle = 0.26;
-      innerLegAngle = -0.38;
-      frontNearAngle = -0.46;
-      torsoBreathY = Math.round(Math.sin(currentTime * 0.006) * 1);
+      sitFactor = 1;
       if ((cinematicExtra?.headRecoilMs || 0) > 0) {
         shakeX = Math.round((Math.random() - 0.5) * 6);
       }
+    }
+    if (sitFactor > 0) {
+      // Realistic canine sitting posture (chest stays upright, hindquarters drop onto floor, hind legs fold forward)
+      scaleX = 1;
+      scaleY = 1;
+      walkBob = Math.round(9 * sitFactor);
+      bodyTilt = 0.18 * sitFactor;
+      frontNearAngle = -0.16 * sitFactor;
+      frontNearLift = 0;
+      innerLegAngle = -0.20 * sitFactor;
+      innerLegLift = Math.round(-4 * sitFactor);
+      frontRightAngle = 0.58 * sitFactor;
+      frontRightLift = Math.round(-2 * sitFactor);
+      hindNearAngle = 0.77 * sitFactor;
+      hindNearLift = Math.round(-3 * sitFactor);
+      torsoBreathY = Math.round(Math.sin(currentTime * 0.006) * 1);
     }
   } else if (isFinisherActive) {
     if (finisherPhase === 'crouch') {
@@ -8024,23 +8019,33 @@ function drawDogBoss(
   );
   ctx.fill();
 
-  // Individual grounded paw-contact shadows under all 4 feet so each paw plants firmly onto the concrete floor
+  // Individual grounded paw-contact shadows under all 4 feet (or seated haunches + planted front paws)
   if (!z.isDying && jumpArcY >= -4) {
-    const pawPoints: [number, number, number, number, number][] = [
-      [30, 117, frontNearAngle, frontNearLift, 11],
-      [57, 119, innerLegAngle, innerLegLift, 13],
-      [97, 121, frontRightAngle, frontRightLift, 13],
-      [129, 120, hindNearAngle, hindNearLift, 14]
-    ];
-    for (let pi = 0; pi < pawPoints.length; pi++) {
-      const [px, py, pang, plift, prx] = pawPoints[pi];
-      const worldPawX = Math.round(z.x + lungeX + flipDir * ((px - srcW / 2) * s * scaleX - pang * 18 * s));
-      const worldPawY = Math.round(footY - (srcH - py) * s * scaleY);
-      const stepFactor = plift < 0 ? 0.72 : 1.0;
-      ctx.fillStyle = plift < 0 ? 'rgba(0, 0, 0, 0.32)' : 'rgba(0, 0, 0, 0.54)';
+    if (sitFactor > 0.25) {
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.54)';
       ctx.beginPath();
-      ctx.ellipse(worldPawX, worldPawY, Math.round(prx * s * stepFactor), Math.max(2, Math.round(3.5 * s * stepFactor)), 0, 0, Math.PI * 2);
+      ctx.ellipse(Math.round(z.x + flipDir * 24 * s), footY - 3, Math.round(28 * s), Math.round(7 * s), 0, 0, Math.PI * 2);
       ctx.fill();
+      ctx.beginPath();
+      ctx.ellipse(Math.round(z.x - flipDir * 36 * s), footY - 4, Math.round(22 * s), Math.round(5.5 * s), 0, 0, Math.PI * 2);
+      ctx.fill();
+    } else {
+      const pawPoints: [number, number, number, number, number][] = [
+        [30, 117, frontNearAngle, frontNearLift, 11],
+        [57, 119, innerLegAngle, innerLegLift, 13],
+        [97, 121, frontRightAngle, frontRightLift, 13],
+        [129, 120, hindNearAngle, hindNearLift, 14]
+      ];
+      for (let pi = 0; pi < pawPoints.length; pi++) {
+        const [px, py, pang, plift, prx] = pawPoints[pi];
+        const worldPawX = Math.round(z.x + lungeX + flipDir * ((px - srcW / 2) * s * scaleX - pang * 18 * s));
+        const worldPawY = Math.round(footY - (srcH - py) * s * scaleY);
+        const stepFactor = plift < 0 ? 0.72 : 1.0;
+        ctx.fillStyle = plift < 0 ? 'rgba(0, 0, 0, 0.32)' : 'rgba(0, 0, 0, 0.54)';
+        ctx.beginPath();
+        ctx.ellipse(worldPawX, worldPawY, Math.round(prx * s * stepFactor), Math.max(2, Math.round(3.5 * s * stepFactor)), 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
     }
   }
 
@@ -8160,9 +8165,9 @@ function drawDogBoss(
       rightHeadAngle = 0.28 * rp;
       rightJawAngle = 0.24 * rp;
       rightHeadReachX = Math.round(4 * rp);
-    } else if (cinematicExtra?.whimpering || cinPhase === 'collapse' || cinPhase === 'hero_approach' || cinPhase === 'choice') {
-      rightHeadAngle = -0.06 + Math.sin(currentTime * 0.012) * 0.04;
-      rightJawAngle = 0.16 + Math.sin(currentTime * 0.03) * 0.06;
+    } else if (cinPhase === 'sitting_waiting' || cinematicExtra?.whimpering || cinPhase === 'collapse' || cinPhase === 'hero_approach' || cinPhase === 'choice') {
+      rightHeadAngle = -0.20 * Math.max(0.25, sitFactor) + Math.sin(currentTime * 0.010) * 0.035;
+      rightJawAngle = 0.12 + Math.sin(currentTime * 0.025) * 0.05;
     }
   }
 
@@ -8276,6 +8281,19 @@ function drawDogBoss(
       // 1. Far legs BEHIND torso (Leg 1 front-left extended paw + Leg 4 hind-right leg)
       drawPart(bossDogFrontNearCanvas!, BOSS_DOG_META.frontNearRect, frontNearAngle, 0, frontNearLift + legBreathY);
       drawPart(bossDogHindNearCanvas!, BOSS_DOG_META.hindNearRect, hindNearAngle, 0, hindNearLift + legBreathY);
+
+      // 1b. Crisp pixel-art grounded seated haunch silhouette when sitting on hindquarters
+      if (sitFactor > 0.25) {
+        const hx = Math.round(sprLeft + 114 * s);
+        const hy = Math.round(sprTop + 82 * s + torsoBreathY);
+        ctx.fillStyle = '#0c0d0c';
+        ctx.fillRect(hx, hy, Math.round(33 * s), Math.round(25 * s));
+        ctx.fillRect(hx - Math.round(6 * s), hy + Math.round(13 * s), Math.round(37 * s), Math.round(13 * s));
+        ctx.fillStyle = '#181a19';
+        ctx.fillRect(hx + Math.round(2 * s), hy + Math.round(2 * s), Math.round(28 * s), Math.round(21 * s));
+        ctx.fillStyle = '#242725';
+        ctx.fillRect(hx + Math.round(5 * s), hy + Math.round(4 * s), Math.round(18 * s), Math.round(13 * s));
+      }
 
       // 2. Dark Muscular Torso + Tail
       ctx.drawImage(
@@ -8528,13 +8546,14 @@ function drawDogBoss(
     const barX = Math.round(z.x - totalBarW / 2);
     const barY = Math.round(spriteTop - 14 + walkBob);
 
-    const segDefs: { hp: number; color: string; labelAr: string; labelEn: string }[] = [
-      { hp: headsHp.acid, color: '#22c55e', labelAr: 'كلب الكيمياوي', labelEn: 'Chemist' },
-      { hp: headsHp.mid, color: '#ef4444', labelAr: 'كلب الزمجرة', labelEn: 'Growl' }
+    const midHeadMaxHp = Math.max(1, Math.round(headMaxHp * 2500 / 4000));
+    const segDefs: { hp: number; maxHp: number; color: string; labelAr: string; labelEn: string }[] = [
+      { hp: headsHp.acid, maxHp: headMaxHp, color: '#22c55e', labelAr: 'كلب الكيمياوي', labelEn: 'Chemist' },
+      { hp: headsHp.mid, maxHp: midHeadMaxHp, color: '#ef4444', labelAr: 'كلب الزمجرة', labelEn: 'Growl' }
     ];
     for (let si = 0; si < segDefs.length; si++) {
       const sx = barX + si * (segW + segGap);
-      const ratio = Math.max(0, Math.min(1, segDefs[si].hp / headMaxHp));
+      const ratio = Math.max(0, Math.min(1, segDefs[si].hp / segDefs[si].maxHp));
       ctx.fillStyle = 'rgba(0, 0, 0, 0.92)';
       ctx.fillRect(sx, barY, segW, 8);
       if (ratio > 0) {
@@ -15909,6 +15928,7 @@ export const CombatCanvas: React.FC<CombatCanvasProps> = ({
           const cand = g.zombies[zi];
           if (cand.isDead || cand.isDying || cand.x <= 200) continue;
           if (cand.type === 'boss_two_arms' && !cand.twoArmsLost) continue;
+          if (cand.type === 'boss_dog' && (cand.dogSittingWaiting || (cand.dogHeadHp && cand.dogHeadHp.acid <= 0 && cand.dogHeadHp.mid <= 0))) continue;
           if (armoredShieldForAim && cand.armoredEscort) continue;
           if (
             cand.type === 'boss_woman' &&
@@ -16392,9 +16412,9 @@ export const CombatCanvas: React.FC<CombatCanvasProps> = ({
           const midAlive = heads.mid > 0;
           const rightAlive = heads.right > 0;
           const explodedHeadCount = (!acidAlive ? 1 : 0) + (!midAlive ? 1 : 0) + (!rightAlive ? 1 : 0);
-          boss.speed = (explodedHeadCount === 0 ? 0.50 : explodedHeadCount === 1 ? 0.70 : 0.90) * rageSpdMult;
+          boss.speed = boss.dogSittingWaiting ? 0 : (explodedHeadCount === 0 ? 0.50 : explodedHeadCount === 1 ? 0.70 : 0.90) * rageSpdMult;
 
-          // Trigger Blind Dog Last-Standing Pixel-Art Cinematic if ONLY Blind Dog head remains alive!
+          // When ONLY Blind Dog head remains alive: sit down in place & wait until ALL remaining zombie dogs are killed before starting the cinematic!
           if (
             !acidAlive &&
             !midAlive &&
@@ -16403,27 +16423,17 @@ export const CombatCanvas: React.FC<CombatCanvasProps> = ({
             (!boss.dogFinisherMode || boss.dogFinisherMode === 'none') &&
             !g.isEnded
           ) {
-            g.blindDogCinematic = {
-              phase: 'walk_north',
-              timerMs: 0,
-              startX: Math.max(380, Math.min(760, boss.x)),
-              startY: Math.max(250, Math.min(410, boss.y)),
-              walkDistance: 0,
-              heroX: PLAYER_X,
-              heroY: g.playerY,
-              heroWalkPhase: 0,
-              heroStartX: PLAYER_X,
-              heroStartY: g.playerY,
-              shotsFired: 0,
-              headRecoilMs: 0,
-              whimperPlayed: false,
-              lastChoiceWhimperMs: 0
-            };
-            boss.x = g.blindDogCinematic.startX;
-            boss.y = g.blindDogCinematic.startY;
+            const wasSitting = Boolean(boss.dogSittingWaiting);
+            boss.dogSittingWaiting = true;
+            boss.dogSitTransitionMs = Math.min(750, (boss.dogSitTransitionMs || 0) + enemyDtMs);
+            boss.speed = 0;
+            boss.isAttackingFort = false;
             boss.dogAcidAnimTimerMs = 0;
             boss.dogGrowlAnimTimerMs = 0;
-            boss.isAttackingFort = false;
+            boss.dogRightEmerge = 1;
+            boss.dogRightReachX = 0;
+            boss.dogRightReachY = 0;
+            boss.dogRightLookAngle = 0;
             if (boss.dogEatTargetId != null) {
               const rel = g.zombies.find(oz => oz.id === boss.dogEatTargetId);
               if (rel) {
@@ -16435,17 +16445,59 @@ export const CombatCanvas: React.FC<CombatCanvasProps> = ({
             boss.dogEatState = 'idle';
             boss.dogEatTimerMs = 0;
             boss.dogEatTargetId = null;
-            g.isFinisherLocked = true;
-            g.isMouseDown = false;
-            g.bullets = [];
-            g.acidProjectiles = [];
-            // Clear escort zombie dogs smoothly so cinematic focus stays purely on Blind Dog & player
-            g.zombies.forEach(oz => {
-              if (oz !== boss && !oz.isDead) {
-                oz.isDead = true;
-                oz.deathAnimTimer = 0;
+            boss.dogEatRemaining = 0;
+
+            const hasRemainingDogs = g.zombies.some(
+              oz => oz !== boss && !oz.isDead && !oz.isDying
+            );
+
+            if (!wasSitting) {
+              audio.playWoundedDogWhimper();
+              boss.dogSitWhimperCooldownMs = 3200;
+              if (hasRemainingDogs && !boss.dogSitPromptShown) {
+                boss.dogSitPromptShown = true;
+                g.floatingTexts.push({
+                  id: Math.random(),
+                  x: boss.x,
+                  y: boss.y - 54,
+                  text: currentLang === 'ar'
+                    ? '🐕 جلس كلب الأعمى في مكانه — اقضِ على الكلاب المتبقية!'
+                    : '🐕 Blind Dog sat down — Eliminate the remaining dogs!',
+                  color: '#fca5a5',
+                  life: 90,
+                  maxLife: 90
+                });
               }
-            });
+            } else if (hasRemainingDogs) {
+              boss.dogSitWhimperCooldownMs = (boss.dogSitWhimperCooldownMs ?? 3200) - enemyDtMs;
+              if (boss.dogSitWhimperCooldownMs <= 0) {
+                boss.dogSitWhimperCooldownMs = 3400;
+                audio.playWoundedDogWhimper();
+              }
+            }
+
+            if (!hasRemainingDogs && (boss.dogSitTransitionMs || 0) >= 750) {
+              g.blindDogCinematic = {
+                phase: 'collapse',
+                timerMs: 250,
+                startX: boss.x,
+                startY: boss.y,
+                walkDistance: 0,
+                heroX: PLAYER_X,
+                heroY: g.playerY,
+                heroWalkPhase: 0,
+                heroStartX: PLAYER_X,
+                heroStartY: g.playerY,
+                shotsFired: 0,
+                headRecoilMs: 0,
+                whimperPlayed: false,
+                lastChoiceWhimperMs: 0
+              };
+              g.isFinisherLocked = true;
+              g.isMouseDown = false;
+              g.bullets = [];
+              g.acidProjectiles = [];
+            }
           }
 
           if (g.blindDogCinematic.phase !== 'none') {
@@ -16508,7 +16560,7 @@ export const CombatCanvas: React.FC<CombatCanvasProps> = ({
                   maxLife: 75
                 });
               }
-              if (cin.timerMs >= 1650) {
+              if (cin.timerMs >= 1450) {
                 cin.phase = 'hero_approach';
                 cin.timerMs = 0;
                 cin.heroStartX = PLAYER_X;
@@ -16518,7 +16570,7 @@ export const CombatCanvas: React.FC<CombatCanvasProps> = ({
               }
             } else if (cin.phase === 'hero_approach') {
               const p = Math.min(1, cin.timerMs / 1650);
-              const targetHX = Math.max(245, boss.x - 102);
+              const targetHX = Math.max(PLAYER_X + 36, Math.min(760, boss.x - 102));
               const targetHY = Math.max(175, Math.min(460, boss.y + 8));
               cin.heroX = cin.heroStartX + (targetHX - cin.heroStartX) * p;
               cin.heroY = cin.heroStartY + (targetHY - cin.heroStartY) * p;
@@ -16726,7 +16778,7 @@ export const CombatCanvas: React.FC<CombatCanvasProps> = ({
                 }
               }
             }
-          } else if (!boss.dogFinisherMode || boss.dogFinisherMode === 'none') {
+          } else if (!boss.dogSittingWaiting && (!boss.dogFinisherMode || boss.dogFinisherMode === 'none')) {
           const headBoxes = getDogBossHeadBoxes(boss);
           const acidBox = headBoxes[0];
           const midBox = headBoxes[1];
@@ -19913,6 +19965,7 @@ export const CombatCanvas: React.FC<CombatCanvasProps> = ({
               if (zombie.type === 'boss_dog') {
                 if (
                   g.blindDogCinematic.phase !== 'none' ||
+                  zombie.dogSittingWaiting ||
                   zombie.dogFinisherPhase === 'leap' ||
                   zombie.dogFinisherPhase === 'impact' ||
                   zombie.dogFinisherPhase === 'done'
@@ -20964,6 +21017,7 @@ export const CombatCanvas: React.FC<CombatCanvasProps> = ({
             if (z.type === 'boss_dog') {
               if (
                 g.blindDogCinematic.phase !== 'none' ||
+                z.dogSittingWaiting ||
                 z.dogFinisherPhase === 'leap' ||
                 z.dogFinisherPhase === 'impact' ||
                 z.dogFinisherPhase === 'done' ||
@@ -21938,8 +21992,9 @@ export const CombatCanvas: React.FC<CombatCanvasProps> = ({
           continue;
         }
 
-        // Skip normal AI/walking while Night 6 Blind Dog Last-Standing Cinematic is active
-        if (zombie.type === 'boss_dog' && g.blindDogCinematic.phase !== 'none') {
+        // Skip normal AI/walking while Night 6 Blind Dog sits waiting or Last-Standing Cinematic is active
+        if (zombie.type === 'boss_dog' && (g.blindDogCinematic.phase !== 'none' || zombie.dogSittingWaiting)) {
+          zombie.isAttackingFort = false;
           continue;
         }
 
@@ -23099,7 +23154,7 @@ export const CombatCanvas: React.FC<CombatCanvasProps> = ({
       // In Night 3: Night ends IMMEDIATELY when Glutton Boss is defeated! ("اخبرتك ان ليلة ثالثه تنتهي عندما يموت الزعيم لا داعي الى قتل جميع زومبي")
       // In Night 6: Night ends IMMEDIATELY when Dog Boss is defeated (either killed OR spared)!
       const isNight3BossAlive = !isSingleZombieDevMode && day === 3 && (!g.bossSpawned || !g.bossDefeated);
-      const isNight6BossAlive = !isSingleZombieDevMode && day === 6 && (!g.bossSpawned || !g.bossDefeated);
+      const isNight6BossAlive = !isSingleZombieDevMode && day === 6 && (!g.bossSpawned || !g.bossDefeated || livingZombiesCount > 0);
       const isNight9BossAlive = !isSingleZombieDevMode && day === 9 && (!g.bossSpawned || !g.bossDefeated);
       const isNight12BossAlive = !isSingleZombieDevMode && day === 12 && (!g.bossSpawned || !g.bossDefeated);
       const isNight15BossAlive = !isSingleZombieDevMode && day === 15 && (!g.bossSpawned || !g.bossDefeated);
@@ -26138,6 +26193,10 @@ export const CombatCanvas: React.FC<CombatCanvasProps> = ({
               (cin.phase === 'collapse' && cin.timerMs >= 360) ||
               cin.phase === 'hero_approach' ||
               cin.phase === 'choice'
+          } : z.dogSittingWaiting ? {
+            phase: 'sitting_waiting',
+            timerMs: z.dogSitTransitionMs || 0,
+            whimpering: true
           } : undefined;
           drawDogBoss(ctx, z, currentTime, language, cinExtra);
         } else if (z.type === 'boss_woman') {

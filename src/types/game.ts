@@ -237,6 +237,10 @@ export interface ZombieEntity {
   dogRightReachX?: number;
   dogRightReachY?: number;
   dogHealGlowTimerMs?: number;
+  dogSittingWaiting?: boolean;
+  dogSitTransitionMs?: number;
+  dogSitPromptShown?: boolean;
+  dogSitWhimperCooldownMs?: number;
   summonedByBossDog?: boolean;
   summonBatchId?: number;
   dogHeadHp?: { acid: number; mid: number; right: number };
